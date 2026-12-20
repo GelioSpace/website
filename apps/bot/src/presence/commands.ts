@@ -1,0 +1,247 @@
+import { Composer, type Context } from 'grammy';
+
+import type { Board } from '../board/board.ts';
+import { translatorFor } from '../messages.ts';
+import type { Residents } from '../residents/store.ts';
+import type { Person, PresenceStore, Status } from './store.ts';
+import { endOfToday, formatTime, furthestHours, nextTime } from './time.ts';
+import {
+  buttons,
+  describeInPublic,
+  describeToGuest,
+  describeToResident,
+  guestKeyboard,
+  residentKeyboard,
+} from './view.ts';
+
+const hour = 60 * 60_000;
+/** How long a mark lasts when nobody says until when. */
+const defaultHours = 4;
+/** How long to keep expecting someone who is late. */
+const latenessHours = 1;
+/** Telegram's limit for a pop-up window. */
+const longestAlert = 200;
+
+/** Who is in the hangar and who is coming. Residents see names, everyone else does not. */
+export class Presence {
+  readonly #store: PresenceStore;
+  readonly #residents: Residents;
+  readonly #board: Board;
+
+  constructor(store: PresenceStore, residents: Residents, board: Board) {
+    this.#store = store;
+    this.#residents = residents;
+    this.#board = board;
+  }
+
+  commands(): Composer<Context> {
+    const composer = new Composer();
+
+    composer.command('who', (ctx) => this.show(ctx));
+
+    composer.command('here', async (ctx) => {
+      const person = await this.#requireResident(ctx);
+      if (person === undefined) return;
+      const t = translatorFor(ctx);
+      const now = Date.now();
+      const until = ctx.match === '' ? now + defaultHours * hour : nextTime(ctx.match, now);
+      if (until === undefined) {
+        await ctx.reply(t('Presence.hereUsage', { hours: defaultHours, furthest: furthestHours }));
+        return;
+      }
+      await this.#store.mark({ ...person, state: 'here', arrivesAt: null, until });
+      await ctx.reply(t('Presence.here', { time: formatTime(until) }));
+      await this.#board.sync();
+    });
+
+    composer.command('coming', async (ctx) => {
+      const person = personOf(ctx);
+      if (person === undefined) return;
+      const t = translatorFor(ctx);
+      if (ctx.match === '') {
+        await ctx.reply(await this.#comeToday(ctx, person));
+      } else {
+        const arrivesAt = nextTime(ctx.match, Date.now());
+        if (arrivesAt === undefined) {
+          await ctx.reply(t('Presence.comingUsage', { furthest: furthestHours }));
+          return;
+        }
+        await this.#store.mark({
+          ...person,
+          state: 'coming',
+          arrivesAt,
+          until: arrivesAt + latenessHours * hour,
+        });
+        await ctx.reply(
+          [
+            t('Presence.coming', { time: formatTime(arrivesAt) }),
+            ...((await this.#residents.has(person.id)) ? [] : [await this.#guestNote(ctx)]),
+          ].join(' '),
+        );
+      }
+      await this.#board.sync();
+    });
+
+    composer.command('bye', async (ctx) => {
+      const person = personOf(ctx);
+      if (person === undefined) return;
+      await this.#store.remove(person.id);
+      await ctx.reply(translatorFor(ctx)('Presence.away'));
+      await this.#board.sync();
+    });
+
+    composer.command('open', async (ctx) => {
+      const person = await this.#requireResident(ctx);
+      if (person === undefined) return;
+      await ctx.reply(await this.#open(ctx, person));
+      await this.#board.sync();
+    });
+
+    composer.command('close', async (ctx) => {
+      if ((await this.#requireResident(ctx)) === undefined) return;
+      await ctx.reply(await this.#close(ctx));
+      await this.#board.sync();
+    });
+
+    composer.callbackQuery(buttons.who, async (ctx) => {
+      const status = await this.#store.status(Date.now());
+      const text = (await this.#residents.has(ctx.from.id))
+        ? await this.#describeToResident(ctx, status)
+        : describeInPublic(translatorFor(ctx), status);
+      await ctx.answerCallbackQuery(
+        text.length > longestAlert
+          ? { url: `https://t.me/${ctx.me.username}?start=who` }
+          : { text, show_alert: true },
+      );
+    });
+
+    const actions = {
+      [buttons.today]: (ctx: Context, person: Person) => this.#comeToday(ctx, person),
+      [buttons.here]: (ctx: Context, person: Person) => this.arrive(ctx, person),
+      [buttons.open]: (ctx: Context, person: Person) => this.#open(ctx, person),
+      [buttons.close]: (ctx: Context) => this.#close(ctx),
+      [buttons.away]: async (ctx: Context, person: Person) => {
+        await this.#store.remove(person.id);
+        return translatorFor(ctx)('Presence.away');
+      },
+    };
+    const forResidents: readonly string[] = [buttons.here, buttons.open, buttons.close];
+
+    for (const [button, act] of Object.entries(actions)) {
+      composer.callbackQuery(button, async (ctx) => {
+        const isResident = await this.#residents.has(ctx.from.id);
+        if (forResidents.includes(button) && !isResident) {
+          const text = translatorFor(ctx)('Presence.residentsOnly');
+          await ctx.answerCallbackQuery({ text, show_alert: true });
+          return;
+        }
+        const text = await act(ctx, { id: ctx.from.id, name: ctx.from.first_name });
+        // A guest has to notice that a plan is not an agreement. A resident only needs a nod.
+        await ctx.answerCallbackQuery({ text, show_alert: !isResident });
+        await this.#board.sync();
+        if (!(await this.#board.isBoard(ctx.chat?.id, ctx.msg?.message_id)))
+          await this.#redraw(ctx);
+      });
+    }
+
+    return composer;
+  }
+
+  /** Answers with who is there, as much of it as this person and this chat may see. */
+  async show(ctx: Context): Promise<void> {
+    const { text, keyboard } = await this.#view(ctx);
+    await ctx.reply(text, keyboard === undefined ? {} : { reply_markup: keyboard });
+  }
+
+  /** Marks a resident as being there. A second time must not shorten a stay announced earlier. */
+  async arrive(ctx: Context, person: Person): Promise<string> {
+    const now = Date.now();
+    const { here } = await this.#store.status(now);
+    const until = Math.max(
+      now + defaultHours * hour,
+      here.find(({ id }) => id === person.id)?.until ?? 0,
+    );
+    await this.#store.mark({ ...person, state: 'here', arrivesAt: null, until });
+    return translatorFor(ctx)('Presence.here', { time: formatTime(until) });
+  }
+
+  async #comeToday(ctx: Context, person: Person): Promise<string> {
+    const t = translatorFor(ctx);
+    const now = Date.now();
+    const { here, coming } = await this.#store.status(now);
+    if (here.some(({ id }) => id === person.id)) return t('Presence.alreadyHere');
+    // Somebody who has named the hour keeps it.
+    if (!coming.some(({ id }) => id === person.id)) {
+      await this.#store.mark({
+        ...person,
+        state: 'coming',
+        arrivesAt: null,
+        until: endOfToday(now),
+      });
+    }
+    if (await this.#residents.has(person.id)) return t('Presence.today');
+    return `${t('Presence.today')} ${await this.#guestNote(ctx)}`;
+  }
+
+  async #guestNote(ctx: Context): Promise<string> {
+    const { open } = await this.#store.status(Date.now());
+    return translatorFor(ctx)(open ? 'Presence.guestWelcome' : 'Presence.guestAsk');
+  }
+
+  async #open(ctx: Context, person: Person): Promise<string> {
+    // Guests need somebody to come to, so whoever lets them in is there.
+    await this.arrive(ctx, person);
+    await this.#store.open();
+    return translatorFor(ctx)('Presence.opened');
+  }
+
+  async #close(ctx: Context): Promise<string> {
+    await this.#store.close();
+    return translatorFor(ctx)('Presence.closed');
+  }
+
+  async #redraw(ctx: Context): Promise<void> {
+    const { text, keyboard } = await this.#view(ctx);
+    // Telegram refuses an edit that changes nothing.
+    if (keyboard === undefined || ctx.msg?.text === text) return;
+    await ctx.editMessageText(text, { reply_markup: keyboard });
+  }
+
+  /** In a public chat the answer is for everyone who reads it, whoever asked. */
+  async #view(ctx: Context) {
+    const t = translatorFor(ctx);
+    const status = await this.#store.status(Date.now());
+    const isPrivate = ctx.chat?.type === 'private';
+    const isResidentsChat =
+      ctx.chat !== undefined && ctx.chat.id === (await this.#residents.chatId());
+    if (isResidentsChat || (isPrivate && (await this.#residents.has(ctx.from?.id)))) {
+      return {
+        text: await this.#describeToResident(ctx, status),
+        keyboard: residentKeyboard(t, status.open),
+      };
+    }
+    return {
+      text: describeToGuest(t, status),
+      keyboard: isPrivate ? guestKeyboard(t) : undefined,
+    };
+  }
+
+  async #describeToResident(ctx: Context, status: Status): Promise<string> {
+    const residents = await this.#residents.list();
+    const ids = new Set([...this.#residents.superadmins, ...residents.map(({ id }) => id)]);
+    return describeToResident(translatorFor(ctx), status, ids);
+  }
+
+  async #requireResident(ctx: Context): Promise<Person | undefined> {
+    const person = personOf(ctx);
+    if (person !== undefined && (await this.#residents.has(person.id))) return person;
+    await ctx.reply(translatorFor(ctx)('Presence.residentsOnly'));
+    return undefined;
+  }
+}
+
+/** Nobody when the message was sent on behalf of a chat. */
+export function personOf(ctx: Context): Person | undefined {
+  if (ctx.from === undefined || ctx.from.is_bot) return undefined;
+  return { id: ctx.from.id, name: ctx.from.first_name };
+}

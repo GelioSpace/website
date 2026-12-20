@@ -1,0 +1,70 @@
+.route-map.leaflet-container {
+  background: var(--charcoal);
+  font: inherit;
+  isolation: isolate;
+}
+
+.route-map .route-label {
+  padding: 0.1rem 0.4rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--charcoal);
+  box-shadow: none;
+  color: #f4f0e6;
+  font-size: 0.875rem;
+  line-height: 1.3;
+}
+
+.route-map .route-label::before {
+  content: none;
+}
+
+.route-map .route-label-hangar {
+  background: var(--sun);
+  color: var(--charcoal);
+  font-weight: 700;
+}
+
+.route-map .route-label-street {
+  background: none;
+  color: #b9b3a3;
+}
+
+.route-map .leaflet-bar {
+  border: 0;
+}
+
+.route-map .leaflet-bar a {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-color: var(--charcoal);
+  border-radius: 0;
+  background: var(--sun);
+  color: var(--charcoal);
+  line-height: 2.75rem;
+}
+
+.route-map .leaflet-bar a.leaflet-disabled {
+  opacity: 0.5;
+}
+
+.route-map .leaflet-control-attribution {
+  padding: 0.25rem 0.5rem;
+  background: var(--charcoal);
+  font-size: 0.75rem;
+}
+
+.route-map .leaflet-control-attribution a {
+  color: #f4f0e6;
+  text-decoration: underline;
+}
+
+.route-map :focus-visible,
+.route-map:focus-visible {
+  outline-color: var(--charcoal);
+}
+
+/* Clear of the bar that stands for the gate. */
+.route-map .route-label-gate {
+  margin-left: 1.5rem;
+}

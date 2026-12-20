@@ -1,0 +1,31 @@
+{
+  "name": "@geliospace/bot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env --watch src/polling.ts",
+    "build": "esbuild src/polling.ts --bundle --platform=node --target=node24 --format=esm --keep-names --outfile=dist/polling.js --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\"",
+    "build:worker": "wrangler deploy --dry-run --outdir dist/worker",
+    "deploy:worker": "wrangler deploy",
+    "migrate:worker": "wrangler d1 migrations apply geliospace --remote",
+    "webhook:set": "node --env-file=.env src/webhook/register.ts",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@geliospace/database": "workspace:*",
+    "@geliospace/i18n": "workspace:*",
+    "@geliospace/space": "workspace:*",
+    "drizzle-orm": "catalog:",
+    "grammy": "^1.48.0",
+    "use-intl": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "^0.28.2",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

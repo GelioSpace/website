@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "geliospace-bot",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  // Shared with the website. Create it once and add the database_id it prints here and there, see the README.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "geliospace",
+      "migrations_dir": "../../packages/database/migrations",
+      "migrations_pattern": "../../packages/database/migrations/*/migration.sql",
+    },
+  ],
+  // Marks expire by themselves, and the pinned message has to follow.
+  "triggers": { "crons": ["* * * * *"] },
+  "observability": { "enabled": true },
+}

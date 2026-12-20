@@ -1,0 +1,121 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/handjet/full.css';
+@import '@fontsource-variable/noto-sans/standard.css';
+@import '@fontsource-variable/noto-sans-armenian/standard.css';
+
+/* shadcn components carry dark: classes. There is one theme, so nothing sets .dark. */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: 'Noto Sans Variable', 'Noto Sans Armenian Variable', sans-serif;
+  --font-display: 'Handjet Variable', 'Noto Sans Variable', sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+}
+
+/* The two colours of the logo: sun on charcoal. Everything else is a shade of them. */
+:root {
+  --sun: #ffcc00;
+  --charcoal: #2b2b2b;
+  --person: #6fd3ff;
+
+  --background: var(--sun);
+  --foreground: var(--charcoal);
+  --popover: var(--sun);
+  --popover-foreground: var(--charcoal);
+  --primary: var(--charcoal);
+  --primary-foreground: var(--sun);
+  --secondary: #f0bd00;
+  --secondary-foreground: var(--charcoal);
+  --muted: #f0bd00;
+  --muted-foreground: #4d4000;
+  --accent: #f0bd00;
+  --accent-foreground: var(--charcoal);
+  --destructive: #a11212;
+  --border: var(--charcoal);
+  --input: var(--charcoal);
+  --ring: var(--charcoal);
+  --radius: 0;
+}
+
+/* Inverted surface: charcoal with the sun as ink. */
+.night {
+  --background: var(--charcoal);
+  --foreground: #f4f0e6;
+  --muted-foreground: #b9b3a3;
+  --border: #55524a;
+  --ring: var(--sun);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground;
+    /* Long words break instead of widening the page when the reader enlarges the text. */
+    overflow-wrap: anywhere;
+  }
+
+  /* The page stays put behind an open photo. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  a {
+    @apply underline-offset-4;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+/* Letters set in round dots, like the string of bulbs in the hangar. */
+@utility bulbs {
+  font-family: var(--font-display);
+  font-variation-settings:
+    'ELSH' 8,
+    'ELGR' 1;
+  font-weight: 350;
+}
+
+@theme {
+  --animate-fill: fill 1s linear both;
+  --animate-appear: appear 0.5s ease-out both;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fill {
+    from {
+      transform: scaleX(0);
+    }
+  }
+}

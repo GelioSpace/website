@@ -1,0 +1,73 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Security fixes of Node and Debian reach the server only in a new image.
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # A release is never cut short.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      # Every host has to keep working, so the Workers bundle is built on each change too.
+      - run: pnpm build:worker
+
+  # Builds the images, runs the website the way the server does, and keeps the very images it tested.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      COMPOSE_PROFILES: '*'
+      RELEASE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: docker compose build --pull
+      - run: docker compose up -d --wait --wait-timeout 60 --no-build web
+      - run: node scripts/smoke.ts http://127.0.0.1:3000
+      # Telegram turning down a made-up token proves that the bundled bot starts and reaches it.
+      # Bundling without --keep-names breaks every request, and the tests do not run the bundle.
+      - run: |
+          output=$(docker compose run --rm --env BOT_TOKEN=1:none --env SUPERADMIN_IDS=1 bot 2>&1 || true)
+          echo "$output" | grep --extended-regexp "'setMyCommands' failed! \((401|404):"
+      - if: github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker compose push
+
+  release:
+    if: github.event_name != 'pull_request'
+    needs: [check, image]
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/release.yml
+    with:
+      commit: ${{ github.sha }}

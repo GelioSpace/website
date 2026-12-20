@@ -1,0 +1,104 @@
+import { links, openDay } from '@geliospace/space';
+import { InlineKeyboard } from 'grammy';
+
+import type { Translator } from '../messages.ts';
+import type { Mark, Status } from './store.ts';
+import { formatTime } from './time.ts';
+
+export const buttons = {
+  today: 'presence:today',
+  here: 'presence:here',
+  away: 'presence:away',
+  open: 'presence:open',
+  close: 'presence:close',
+  who: 'presence:who',
+} as const;
+
+/** What anyone may read: no names, and no hint about when the hangar will be empty. */
+export function describeInPublic(t: Translator, { here, coming, open }: Status): string {
+  const now = open ? 'open' : here.length > 0 ? 'somebody' : 'nobody';
+  return [
+    t(`Presence.public.${now}`),
+    ...(coming.length > 0 ? [t('Presence.public.coming', { count: coming.length })] : []),
+  ].join('\n');
+}
+
+export function describeToGuest(t: Translator, status: Status): string {
+  return [
+    describeInPublic(t, status),
+    t('Space.schedule', openDay),
+    `${t('Space.otherDays')}\n${links.chat}`,
+  ].join('\n\n');
+}
+
+export function describeToResident(
+  t: Translator,
+  { here, coming, open }: Status,
+  residentIds: ReadonlySet<number>,
+): string {
+  const nameOf = ({ id, name }: Mark) =>
+    residentIds.has(id) ? name : t('Presence.guest', { name });
+  const sections = [
+    ...(open ? [[t('Presence.open')]] : []),
+    ...(here.length > 0
+      ? [
+          [
+            t('Presence.listHere'),
+            ...here.map((mark) =>
+              t('Presence.personHere', { name: nameOf(mark), time: formatTime(mark.until) }),
+            ),
+          ],
+        ]
+      : []),
+    ...(coming.length > 0
+      ? [
+          [
+            t('Presence.listComing'),
+            ...coming.map((mark) =>
+              mark.arrivesAt === null
+                ? nameOf(mark)
+                : t('Presence.personComing', {
+                    name: nameOf(mark),
+                    time: formatTime(mark.arrivesAt),
+                  }),
+            ),
+          ],
+        ]
+      : []),
+  ];
+  if (sections.length === 0) return t('Presence.nobody');
+  return sections.map((lines) => lines.join('\n')).join('\n\n');
+}
+
+/** The pinned message is the same for everyone who sees it, so it carries every button. */
+export function boardKeyboard(t: Translator, open: boolean): InlineKeyboard {
+  return new InlineKeyboard()
+    .text(t('Presence.buttons.today'), buttons.today)
+    .text(t('Presence.buttons.who'), buttons.who)
+    .row()
+    .append(residentRow(t, open));
+}
+
+export function guestKeyboard(t: Translator): InlineKeyboard {
+  return new InlineKeyboard()
+    .text(t('Presence.buttons.today'), buttons.today)
+    .text(t('Presence.buttons.away'), buttons.away);
+}
+
+export function residentKeyboard(t: Translator, open: boolean): InlineKeyboard {
+  return new InlineKeyboard()
+    .text(t('Presence.buttons.today'), buttons.today)
+    .row()
+    .append(residentRow(t, open));
+}
+
+function residentRow(t: Translator, open: boolean): InlineKeyboard {
+  return new InlineKeyboard()
+    .text(t('Presence.buttons.here'), buttons.here)
+    .text(t('Presence.buttons.away'), buttons.away)
+    .row()
+    .text(
+      t(open ? 'Presence.buttons.close' : 'Presence.buttons.open'),
+      open ? buttons.close : buttons.open,
+    );
+}

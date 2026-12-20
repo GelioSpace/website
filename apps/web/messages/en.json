@@ -1,0 +1,459 @@
+{
+  "Home": {
+    "kind": "A hackerspace in Yerevan",
+    "description": "A hackerspace in a hangar on the outskirts of Yerevan: welding, sewing, wood, electronics. Guests are welcome every Sunday, {opens} to {closes}.",
+    "lead": "Come saw, plane, hammer and weld with us in our cosy hangar.",
+    "chat": "Join the chat",
+    "chatNote": "or you will miss it",
+    "photoAlt": "A hand holding a yellow hoist remote; above it a hook and a string of light bulbs and traffic cones, a tensile testing machine in the corner",
+    "inventory": "We have",
+    "where": "How to get here",
+    "languages": "Language",
+    "logoCaption": "No, we are not in fact evil",
+    "details": "more",
+    "closePhoto": "Close photo",
+    "contents": "On this page"
+  },
+  "Now": {
+    "open": "Open for guests right now, come on in.",
+    "closed": "Nobody has marked us open right now. Ask in the chat anyway, unless it is the dead of night.",
+    "both": "It is {office} upstairs and {downstairs} downstairs.",
+    "office": "It is {degrees} upstairs.",
+    "downstairs": "It is {degrees} downstairs."
+  },
+  "Hoist": {
+    "start": "Drive the hoist",
+    "loading": "Wiring it up…",
+    "failed": "It didn't load. Try again?",
+    "stop": "Give the remote back",
+    "remote": "Hoist remote. Hold a button down; the arrow keys work too",
+    "up": "Up",
+    "down": "Down",
+    "left": "Left",
+    "right": "Right",
+    "phasesSwapped": "Going up? The power company mixed up the phases again. Fixing it…",
+    "phasesFixed": "We put the phases back. Down is down again."
+  },
+  "Inventory": {
+    "building": {
+      "power": "three-phase 400 V and ordinary 230 V, up to 40 kW in all",
+      "grounding": "proper grounding, it's even in our logo: you're grounded!",
+      "water": "cold and hot water",
+      "wifi": "Wi-Fi"
+    },
+    "downstairs": {
+      "name": "Downstairs, on the workshop floor",
+      "size": "11 × 11 × 7 m",
+      "warmth": "about +5 °C in winter, below zero when it freezes",
+      "extractor": "a big extractor fan in the middle of the ceiling. Two more are by the wall, low above the floor, not connected yet",
+      "toilet": "toilet under the stairs",
+      "details": "The story goes that this was going to be a welding laboratory of several buildings, but a war began and it was never finished. It may not have happened that way: we haven't found the plans or the year it was built.\n\n<plant>Armelectromash</plant>, <formerName>formerly the Lenin plant</formerName>, is on the same street. It already had a welding laboratory of its own in 1972, when <newspaper>a city newspaper wrote about it</newspaper>. We don't know whether the hangar was meant for that plant. If you do, tell us.",
+      "wideAlt": "The whole hangar: a hoist and strings of light bulbs under a high ceiling, a green tensile testing machine at the back, stairs to the balcony on the right",
+      "rugsAlt": "The hangar from above: rugs spread on the floor, people standing on them",
+      "extractorAlt": "A round extractor fan in the concrete ceiling seen from below: blades and daylight behind a wire grid, peeling paint around it",
+      "toiletAlt": "A plywood door under a steel staircase with a yellow sign: WC, no sex"
+    },
+    "upstairs": {
+      "name": "Upstairs, in the warm room",
+      "note": "the door says STOP, but it's the one you want. The nice grey door is the one to stay out of: that room is rented",
+      "commonAlt": "This is the one: a wood-effect door with a big round red STOP sign, an electrical cabinet to the right of it",
+      "rentedAlt": "Not this one: a grey door with black panels, a pot of flowers to the left of it"
+    },
+    "soldering": {
+      "name": "Soldering table",
+      "irons": "soldering irons",
+      "hotAir": "hot air rework gun",
+      "multimeter": "multimeter",
+      "supply": "bench power supply",
+      "lens": "magnifying glass",
+      "photoAlt": "The soldering table in use: an iron and a hot air gun on the left, a power supply with a heat sink on top, a red multimeter on a grey mat, wires, tips, a toothbrush"
+    },
+    "hoist": {
+      "name": "2 tonne hoist",
+      "made": "Balkancar, Bulgaria, 1982",
+      "lift": "lifts to 18 m, but our ceiling is at seven",
+      "note": "though we're not sure about the 2 tonnes",
+      "details": "The plate says: Balkancar, Yantra works, <gabrovo>Gabrovo</gabrovo>, 1982. Type T10442, capacity 2000 kgf, lifting height 18 m.\n\nThe type number says the same: in the <hoistCatalogue>T series catalogue</hoistCatalogue> the first of the two fours means 2 tonnes, the second 18 metres. But those are the figures for a new hoist, and ours is over forty.",
+      "jeepAlt": "The hoist holds the roof taken off a Jeep; two people stand by, one with the yellow remote",
+      "plateAlt": "Maker's plate on the hoist: Balkancar, Gabrovo, capacity 2000 kgf",
+      "hookAlt": "The hoist's hook up close: a rusty block in yellow and black stripes marked “2 t”, with the yellow four-button remote and a red rope hanging on the hook"
+    },
+    "welding": {
+      "name": "MMA and TIG welding",
+      "mma": "MMA up to 200 A: mild steel",
+      "tig": "TIG up to 250 A: steel, stainless, aluminium",
+      "note": "the Soviet electrodes are about 40 years old and weld better than our new ones",
+      "cannotWeld": "Can't weld? We'll do it for you, though probably not very well. Or we'll show you how, if we're in the mood.",
+      "canWeld": "Can you weld? We'll give you everything you need, then watch and annoy you with questions. And if you're good at TIG, we'd love to see you: we have no one to ask but the internet.",
+      "details": "The machine is an <loreWelding>AIXZ AIT250P AC/DC</loreWelding>. WP-26 torch with a gas lens, tungsten and cups in several sizes. There is filler for steel, stainless and aluminium.",
+      "torchAlt": "TIG torch with a sharpened tungsten, the AIXZ welding machine on the table behind it",
+      "aluminiumAlt": "Two aluminium plates with an uneven weld and holes burnt through",
+      "machineAlt": "The AIXZ AIT250P AC DC welding machine on the floor, an orange WP26 torch resting on it, an earth clamp beside it"
+    },
+    "tensile": {
+      "name": "R-50 tensile testing machine",
+      "force": "pulls metal apart with up to 50 tonnes of force",
+      "size": "3.5 m tall, weighs 2.9 tonnes",
+      "note": "we're fixing it: the load indicator doesn't work yet",
+      "details": "Hydraulic, made for pulling metal apart. With attachments it can also compress and bend. The size and weight are from the <register>USSR register of measuring instruments</register>.\n\nIn June 2026 we laid the console on its side with a Jeep winch and pumped out the old oil. At the bottom of the tank were a screwdriver and a spanner.\n\nThe model was registered in 1973 under no. 3761-73. If the link ever dies, search for the number.",
+      "wholeAlt": "The green R-50 tensile testing machine, almost twice as tall as the person in a face shield turning the valve on its console",
+      "pumpAlt": "The console of the tensile machine tipped open: a red panel, a pump with pipes and a tank of dark oil"
+    },
+    "sewing": {
+      "name": "Pfaff 563 sewing machine",
+      "power": "industrial, 550 W",
+      "fabrics": "straight stitch, light and medium fabrics",
+      "needles": "system 134 needles, sizes 60–100",
+      "note": "16 layers of denim are harder to squeeze in than to sew",
+      "details": "<pfaffManual>The manual</pfaffManual> and the parts list are <loreSewing>in our wiki</loreSewing>.",
+      "needleAlt": "Close-up of the sewing machine needle and presser foot, with denim beside them",
+      "wholeAlt": "The whole Pfaff sewing machine on its table, with scissors, a reel of pink thread and small drawers around it"
+    },
+    "overlocker": {
+      "name": "Minerva ML 3345 overlocker",
+      "edge": "trims the edge of the fabric and stitches over it, so it doesn't fray",
+      "threads": "2, 3 or 4 threads, 1 or 2 needles",
+      "width": "seam 2.3–7 mm wide",
+      "note": "ask in the chat if it works",
+      "details": "An ordinary machine joins fabric, an overlocker finishes the edge. Look inside a T-shirt: the looped seams are made on one of these. It's also good with stretchy fabric, which it can feed so that the edge doesn't go wavy.\n\nMade for home use, up to 1100 stitches a minute. The figures are <overlockerShop>from a shop</overlockerShop>.",
+      "photoAlt": "A white Minerva ML 3345 overlocker with a sticker on it, a tray of thread scraps in front, a yellow reel stuck with needles beside it"
+    },
+    "printer": {
+      "name": "Plumbus 3D printer",
+      "bed": "print bed about 290 mm",
+      "plastics": "FDM, plastic: whatever is in stock. Right now PLA, PETG, ABS, ASA and flexible TPU",
+      "note": "recently rebuilt, prints a lot",
+      "details": "Made by ZAV3D and heavily modified since. The board is a <duetBoard>Duet 2</duetBoard>. A model of most of the parts is <lorePrinting>in the wiki</lorePrinting>.",
+      "photoAlt": "A 3D printer covered in stickers, lit from inside"
+    },
+    "resin": {
+      "name": "Resin 3D printer",
+      "size": "parts up to 228 × 128 × 230 mm",
+      "detail": "liquid resin, 0.03 mm pixel",
+      "note": "we pooled money for it in December 2026. Ask in the chat whether it's printing yet",
+      "details": "<halot>Creality Halot-Mage</halot> with an 8K screen. Good for small parts and figurines.",
+      "photoAlt": "A resin printer with a see-through orange lid on a wooden table"
+    },
+    "laser": {
+      "name": "Laser",
+      "power": "diode, 30 W",
+      "materials": "for cutting and engraving wood, not metal",
+      "note": "a small machine with a frame is already built. Ask in the chat whether it works. The laser's own label says to protect eyes and skin and keep children away",
+      "photoAlt": "A small laser machine on a table: an aluminium frame on wheels carrying a gold-coloured laser module with a Danger label"
+    },
+    "kitchen": {
+      "name": "Kitchen",
+      "espresso": "Simonelli Oscar espresso machine: coffee and steam at the same time",
+      "coffee": "drip coffee maker and moka pot, if you don't feel like espresso",
+      "tea": "hot water dispenser for tea",
+      "cooking": "stove, oven and contact grill",
+      "microwave": "microwave",
+      "note": "if our professional barista is around, you'll get your coffee made, more or less for free. Better bring the milk you like, we don't always have any",
+      "details": "The espresso machine is restored. It's the first Oscar, not the Oscar II: 1200 W, 2.3 litre tank. The figures are from <oscarBrochure>the maker's brochure</oscarBrochure>.",
+      "espressoAlt": "A black Simonelli Oscar espresso machine with a milk jug and a tamper on top; on the right its drain tube ends in a laboratory flask, a coffee grinder behind it",
+      "wholeAlt": "The kitchen corner: espresso machine, drip coffee maker, hot water dispenser, sink, dish rack, then the microwave with the oven on top"
+    },
+    "workshop": {
+      "name": "Tools",
+      "power": "angle grinders, drills, impact wrenches, a rotary hammer, jigsaws, a rotary tool, a multi-tool",
+      "bench": "a bench grinder, a small drill press, a circular saw, a workbench, clamps, a vise",
+      "air": "an air compressor and a paint sprayer",
+      "cleaning": "a workshop vacuum cleaner with a cyclone that drops the dust in a bucket, and a pressure washer",
+      "scales": "floor scales with a platform",
+      "note": "screwdrivers, drill bits, crimpers and other small things",
+      "cornerAlt": "Tool corner: an angle grinder and screwdrivers on the wall, a saw and drills on barrels",
+      "benchAlt": "A steel workbench: an angle grinder, a drill, welding gloves and cables, a bench grinder further on, clamps and a tape measure on the wall",
+      "vacuumAlt": "A workshop vacuum cleaner with a metal tank, its hose running to a cyclone on a plastic bucket",
+      "scalesAlt": "Floor scales with a patterned metal platform and a keypad on a post"
+    },
+    "ultrasonic": {
+      "name": "Derui ultrasonic cleaner",
+      "use": "cleans small parts where a brush can't reach",
+      "timer": "timer",
+      "heat": "heating",
+      "note": "don't run it without water, don't fill it with petrol or alcohol. Ask in the chat if it works",
+      "details": "Ultrasound makes lots of tiny bubbles in the water. They collapse and knock the dirt off, even in gaps and holes. Parts go in the mesh basket so that they don't lie on the bottom.\n\nNothing flammable: the vapour can catch fire. Ask in the chat what can be cleaned and what ultrasound would ruin.",
+      "frontAlt": "A steel Derui ultrasonic cleaner on a table in the workshop, with time and temperature buttons on a blue panel",
+      "basketAlt": "The open cleaner from above: a mesh basket with handles in the water, the lid beside it"
+    },
+    "yard": {
+      "name": "Out in the yard",
+      "sink": "outdoor sink, freezes in cold weather",
+      "barbecue": "barbecue: it stands wherever you put it",
+      "note": "you may pick and eat anything that grows here, but we don't recommend it: this isn't country air. We can't promise any of it is edible",
+      "photoAlt": "The yard in winter: bare trees, a bench under one of them, patches of snow on the grass, tower blocks in the distance"
+    },
+    "ramp": {
+      "name": "Car ramp",
+      "note": "for getting under a car. About fifty metres from the hangar. It isn't ours and can be used by arrangement: ask in the chat",
+      "photoAlt": "A concrete car ramp with a pit down the middle, tyre tracks and leftover snow on it, grass around"
+    },
+    "cherry": {
+      "name": "Cherry tree",
+      "note": "opposite the neighbours' gate. Ripe by the end of summer, sour"
+    },
+    "grapes": {
+      "name": "Grapes",
+      "note": "best in September. By October they're nearly raisins"
+    },
+    "capers": {
+      "name": "Capers",
+      "note": "we're told you can pickle the buds, for a seasoning with a hint of industrial estate"
+    },
+    "garden": {
+      "name": "Vegetable garden",
+      "note": "takes the winter off",
+      "photoAlt": "The vegetable garden in winter against the sun: grass, leftover snow, concrete posts, houses with solar panels behind the wall"
+    },
+    "booth": {
+      "name": "Rusty booth",
+      "note": "it's a toilet. You'll be better off with the one in the hangar, under the stairs",
+      "photoAlt": "A rusty metal booth with two windows standing in the grass by a stone wall"
+    },
+    "ask": "Not sure we have what you need? <chat>Ask in the chat</chat>."
+  },
+  "Visit": {
+    "title": "Bringing a project",
+    "lead": "Something broke, or you want to make something? Bring it along. The tools are here, and if someone is free, they'll lend a hand too.",
+    "offers": {
+      "title": "What we can help with",
+      "tools": "Space and tools. Here is <inventory>what we have</inventory>.",
+      "advice": "Advice, if we know the answer. We'll also show you where things are.",
+      "hands": "A pair of hands, if someone is interested and has the time. We can't promise that."
+    },
+    "refusals": {
+      "title": "What we don't do",
+      "repairs": "We don't take orders. Dropping a thing off, paying and picking it up finished only works if one of us personally agrees to it.",
+      "shelter": "We can't put you up or help with money, even when we really feel for you."
+    }
+  },
+  "FirstTime": {
+    "title": "First time here",
+    "lead": "You don't need to know how to do anything. We learn a lot as we go, too.",
+    "when": {
+      "term": "When to come",
+      "text": "Sunday from {opens}, that's the open day. For any other day, post <chat>in the chat</chat> when you'd like to come, and we'll agree on who meets you. Even on a Sunday, ask if anyone is in before you set off: sometimes everyone steps out at once."
+    },
+    "write": {
+      "term": "What to post in the chat",
+      "text": "What you'd like to make, whether you've done it before and when you can come. For example: “I want to build a table, never done it, free on Saturday afternoon.” If the answer is just “come over”, or there is none, ask again: “Who'll be there on Saturday at three?”"
+    },
+    "entrance": {
+      "term": "Getting in",
+      "text": "We <directions>show step by step</directions> how to get here and what to do about the gate. The shepherd dog on the grounds is friendly. A knock may go unheard: it's noisy inside, or someone has headphones on. If nobody opens, post <chat>in the chat</chat>."
+    },
+    "who": {
+      "term": "Who to look for",
+      "text": "Anyone in the hangar. Say it's your first time, and they'll show you around."
+    },
+    "next": {
+      "term": "What happens next",
+      "text": "You look around the hangar, have some tea or coffee and tell us what you'd like to make. If nothing, that's fine too."
+    },
+    "busy": {
+      "term": "If everyone is busy",
+      "text": "It happens: someone is welding, someone is lying under a car. It doesn't mean you're not welcome. Wait until they switch the tool off, then ask."
+    },
+    "alone": {
+      "term": "If coming alone feels awkward",
+      "text": "Bring a friend. Or post <chat>in the chat</chat> first, even just “hi, I'm coming on Sunday”."
+    }
+  },
+  "Allowed": {
+    "title": "Can I…",
+    "look": {
+      "question": "just come and look around?",
+      "answer": "Yes, for free and without a project of your own. If you use something here, a donation is welcome, but it's up to you."
+    },
+    "tools": {
+      "question": "use the tools?",
+      "answer": "Simple hand tools and the extractor fan, yes, on your own. Angle grinders, saws, the bench grinder and the drill press: the first time, only with one of us there. Show us how you work, or ask to be taught. Welding, the laser, the hoist, the 3D printers and the sewing machine only together with someone who knows how. You work at your own risk. Then put everything back and clean up after yourself. If something breaks, tell any resident."
+    },
+    "alone": {
+      "question": "work when nobody else is around?",
+      "answer": "With a screwdriver or a soldering iron, yes. With angle grinders, saws, bench machines or welding, no: someone has to be near enough to hear you and help. After welding or grinding, stay another half an hour: a spark can smoulder unnoticed."
+    },
+    "borrow": {
+      "question": "take a tool home?",
+      "answer": "That has to be agreed, perhaps for a donation. Post in the chat."
+    },
+    "materials": {
+      "question": "use your materials?",
+      "answer": "Yes, within reason, and a donation for them is welcome. If you have an awful lot to print, bring your own spool of filament."
+    },
+    "leave": {
+      "question": "leave something unfinished?",
+      "answer": "Yes, if it's not in anyone's way. Put your name on it and tell us how long it will stay."
+    },
+    "kids": {
+      "question": "bring kids?",
+      "answer": "Yes, if you stay with them and keep an eye on them."
+    },
+    "dog": {
+      "question": "bring my dog?",
+      "answer": "Yes. A shepherd dog lives on the grounds. She's friendly."
+    },
+    "photos": {
+      "question": "take photos?",
+      "answer": "Yes. Some people don't like being in the picture, though, so ask first."
+    },
+    "smoke": {
+      "question": "smoke?",
+      "answer": "In the workshop and outdoors."
+    },
+    "drink": {
+      "question": "have a drink?",
+      "answer": "Yes, but then stay away from the tools. And save the big party for home."
+    },
+    "food": {
+      "question": "eat here?",
+      "answer": "Yes, there's a kitchen and a barbecue. <nearby>Shops and a KFC</nearby> are not far."
+    },
+    "event": {
+      "question": "run something of my own?",
+      "answer": "Yes: a meetup, a game, a workshop. Post in the chat and we'll arrange it."
+    }
+  },
+  "Help": {
+    "title": "How to help",
+    "lead": "We are finishing the hangar ourselves, on donations. Any help is useful.",
+    "money": {
+      "way": "With money",
+      "text": "Donations go towards rent, electricity, internet, materials and tools. If you like, tell us what yours is for. <chat>Ask in the chat</chat> where to send it."
+    },
+    "things": {
+      "way": "With things",
+      "text": "Tools, materials, furniture. We take what will be useful, not everything that's free: the hangar is big, but not that big. Still, what looks like junk may be just what someone needs. So <chat>ask in the chat</chat> before you bring it."
+    },
+    "hands": {
+      "way": "With your hands",
+      "text": "Here is <unfinished>what's not done yet</unfinished>. Know about wiring, plumbing or concrete? Great. You don't? Somebody has to hold, strip and carry things too. You could also drive us to the hardware store."
+    },
+    "knowledge": {
+      "way": "With what you know",
+      "text": "Show us how to TIG weld well. Or correct our Armenian, on this site too."
+    },
+    "resident": {
+      "title": "Becoming a resident",
+      "text": "In time, people who help out and donate regularly become residents. A resident has a key and is responsible for the hangar and everything that happens in it."
+    }
+  },
+  "Links": {
+    "openYandexMaps": "Open in Yandex Maps",
+    "live": "Photos from the hangar",
+    "lore": "Lore (wiki)",
+    "github": "GitHub",
+    "newTab": "opens in a new tab",
+    "coordinates": "Coordinates",
+    "withoutTelegram": "Not on Telegram? Write to"
+  },
+  "NotFound": {
+    "title": "There's nothing here",
+    "back": "Back to the hangar",
+    "torn": "No idea how many tonnes that took: we're still fixing the load indicator.",
+    "again": "Tear it again"
+  },
+  "Route": {
+    "metro": "Leave the metro on the Manandyan Street side and follow the street to building 37. It is the Ucom office, lit up green at night.",
+    "turn": "Turn left and walk along the building to the end. There are two driveways, take the right-hand one.",
+    "gate": "Ahead is a grey sliding gate, that's the one. If it's closed but not locked, slide it open yourself. If it's locked, write in the <chat>chat</chat>: we're not the only ones on the grounds, so someone else may have locked it.",
+    "hangar": "Then on to the hangar: it is marked GelioSpace on Yandex Maps."
+  },
+  "RouteMap": {
+    "label": "Map: the way from the metro to the hangar",
+    "whole": "Whole way",
+    "step": "Step {number}",
+    "metro": "Metro",
+    "street": "Manandyan St",
+    "building": "No. 37",
+    "gate": "Gate",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "searching": "Looking for you…",
+    "denied": "Your browser didn't share your location. Allow it in the settings and try again.",
+    "unavailable": "We can't tell where you are. If you're in the metro, try again outside.",
+    "arrived": "You're here. Come in!",
+    "aside": "You're {metres} m off the route. The blue dotted line shows where it is.",
+    "lead": "Take me there",
+    "stop": "Stop guiding me",
+    "follow": "Back to me",
+    "left": "{metres} m to the hangar",
+    "far": "{distance} to the hangar in a straight line. Get to the gate, and this map will guide you from there.",
+    "toGate": "Directions to the gate in Yandex Maps",
+    "hint": "Already nearby? Press the crosshair under the zoom buttons and the map will take you to the hangar. Only you see your location."
+  },
+  "Walk": {
+    "title": "From the gate to the hangar",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "count": "{number} / {total}",
+    "taken": "Taken on 20 December 2026. The snow will melt, and the trailer may drive off.",
+    "gate": {
+      "text": "Go through the opening on the right. The blue gate on the left is the wrong one.",
+      "alt": "The yard before the gate: a blue gate on the left, an open gateway to the right of it with sheds behind"
+    },
+    "shed": {
+      "text": "Past the gate, go straight on. Keep the grey shed with the firewood on your left; the road bends slightly right.",
+      "alt": "The road past the gate: a grey shed and firewood on the left, a long grey building ahead"
+    },
+    "wall": {
+      "text": "Then follow the long grey building, also on your left.",
+      "alt": "The road along a grey metal wall, a silver trailer at the far end"
+    },
+    "trailer": {
+      "text": "At the end of the building there's a silver trailer. Turn left right after it.",
+      "alt": "A silver trailer at the end of the grey building, red garages and a fence behind it"
+    },
+    "yard": {
+      "text": "Ahead is a beige wall with grey gates. That's our hangar.",
+      "alt": "A yard with the hangar and its grey gates at the back, a pale blue shed and a white van in front"
+    },
+    "door": {
+      "text": "Yours are the gates on the right, with a door in them. You're here!",
+      "alt": "Grey gates in a beige wall with a small door in the right half, a metal cabinet to the left"
+    }
+  },
+  "Nearby": {
+    "carTitle": "By car",
+    "car": "There is space in front of the hangar. Park so that you're not in anyone's way.",
+    "foodTitle": "Food and delivery",
+    "food": "The <nearest>nearest grocery shop</nearest> is about five minutes' walk away, at the crossroads by the VTB bank, open until midnight. Two more near the metro are open 24 hours: <zovq>Zovq</zovq>, 10–15 minutes on foot, and <yerevanCity>Yerevan City</yerevanCity>, a bit further. There's a <kfc>KFC</kfc> in the same building as Yerevan City, open until 23:00.",
+    "delivery": "For a delivery, give the gate as the address, Manandyan Street 31/6, and meet the courier there: it may turn out to be closed."
+  },
+  "Clothes": {
+    "title": "What to wear",
+    "winter": {
+      "when": "In winter",
+      "text": "Dress as you would for outdoors, warm shoes included. The hangar is not insulated yet: it can be about 5 °C inside, and below zero when it freezes. Upstairs there is a room with an air conditioner, it's warmer there."
+    },
+    "work": {
+      "when": "For work",
+      "text": "Closed shoes and clothes you don't mind ruining. Long hair is better tied back, so it doesn't get caught in a tool. Take your gloves off at the drill press: it can pull them in along with your hand."
+    },
+    "safety": {
+      "when": "Safety gear",
+      "text": "We have welding masks and a first aid kit. There may be no spare safety glasses, so it's better to bring your own."
+    }
+  },
+  "About": {
+    "title": "Who we are",
+    "what": "A hackerspace is a shared workshop: people bring their own projects and share tools and advice. Ours is in a hangar that we are finishing building ourselves.",
+    "origin": "They say someone started building a Soviet welding laboratory here and never finished."
+  },
+  "Progress": {
+    "title": "What's done so far?",
+    "description": "How we are finishing a hangar in Yerevan: light, water, toilet, hoist, floor. And what's still not done.",
+    "unfinished": "Not done yet",
+    "visit": "Come and see"
+  },
+  "People": {
+    "title": "Who you'll meet",
+    "who": "People who write code, work in a bank or do wiring during the week, and come here to pour floors, fix cars, sew and weld.",
+    "hosts": "There is no front desk, and everyone is busy with something. Tell us your name, what you can do and what you'd like to make, and ask about anything.",
+    "language": "Among ourselves we mostly speak Russian, and yes, we swear sometimes. You'll be fine with English, but we can't promise the same for Armenian."
+  },
+  "Address": {
+    "street": "31/6 Manandyan Street",
+    "city": "Yerevan"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "Bot": {
+    "start": "This is the Geliospace bot. It knows three things:\n\n/when - when to come\n/where - how to find us\n/who - whether anyone is in the hangar now\n\nThinking of coming? Press \"Coming today\" or send /coming 19:00.\n\nEverything else is in the chat: {chat}",
+    "startResidents": "Residents have the buttons below. If you know the time:\n\n/here 22:00 - I'm in the hangar until 22:00\n/coming 19:00 - I'll be there at 19:00\n/bye - I'm not there\n/open and /close - whether guests may come in now",
+    "startSuperadmins": "For superadmins:\n\n/residents - who our residents are, add, remove\n/board - send it in the public chat to get a pinned board there\n/link - send it in the residents' chat so I can invite new ones",
+    "commands": {
+      "when": "When to come",
+      "where": "How to find us",
+      "who": "Is anyone in the hangar",
+      "coming": "Coming today, with a time if you like: 19:00",
+      "bye": "I'm not there"
+    },
+    "welcome": "Hi {name}! Tell us who you are, what you're good at and what you'd like to do here. Add #me so people can find you later.\n\n{schedule}. {otherDays}\n\nHow to get here: /where"
+  },
+  "Presence": {
+    "open": "Open for guests.",
+    "listHere": "In the hangar:",
+    "listComing": "Coming:",
+    "personHere": "{name}, until about {time}",
+    "personComing": "{name}, at {time}",
+    "guest": "{name} (guest)",
+    "nobody": "Nobody has checked in.",
+    "public": {
+      "open": "☀️ Open for guests, come in.",
+      "somebody": "Someone is in the hangar now. If you'd like to come, write in the chat.",
+      "nobody": "Nobody has checked in. If you'd like to come, ask in the chat.",
+      "coming": "Coming today: {count}"
+    },
+    "here": "Noted: you're in the hangar until {time}.",
+    "alreadyHere": "You're already marked as being in the hangar.",
+    "today": "Noted: you're coming today.",
+    "coming": "Noted: you'll be there at {time}.",
+    "away": "Noted: you're not there.",
+    "guestAsk": "That's not an arrangement yet: ask in the chat whether anyone will be there.",
+    "guestWelcome": "It's open now, come in.",
+    "opened": "Open for guests. It closes when the last person who checked in leaves.",
+    "closed": "Closed for guests. Everyone who checked in stays checked in.",
+    "residentsOnly": "This is for residents. You can press \"Coming today\" and write in the chat.",
+    "hereUsage": "Like this: /here 22:00, at most {furthest} hours ahead. Or just /here, that counts as {hours} hours.",
+    "comingUsage": "Like this: /coming 19:00, at most {furthest} hours ahead. Or just /coming if you don't know the time.",
+    "buttons": {
+      "today": "Coming today",
+      "here": "I'm here",
+      "away": "I'm not there",
+      "open": "Guests welcome",
+      "close": "Close for guests",
+      "who": "Who's there?"
+    }
+  },
+  "Board": {
+    "opened": "☀️ Open for guests. A good reason to drop in.",
+    "closed": "It was open for guests, now it's closed.",
+    "moved": "This board is no longer updated, the new one is pinned.",
+    "whereToUse": "Send this in the public chat, that's where the board goes.",
+    "notHere": "This is the residents' chat, the board belongs in the public one.",
+    "needsRights": "Make me an administrator who can pin messages, then send /board again."
+  },
+  "Residents": {
+    "superadminsOnly": "Only superadmins can do that.",
+    "inPrivate": "Send me this in private.",
+    "list": "Residents: {count}, not counting superadmins. Press a name to remove.",
+    "confirm": "{name}: remove from the residents? I'll delete their mark and take them out of the residents' chat.",
+    "choose": "Who becomes a resident? You can pick several at once.",
+    "cancelled": "All right.",
+    "noName": "Telegram didn't say this person's name. Try again.",
+    "added": "{name} is now a resident.",
+    "already": "{name} is a resident already.",
+    "addedBy": "{superadmin}: {name} is now a resident.",
+    "removed": "{name} is no longer a resident.",
+    "removedBy": "{superadmin}: {name} is no longer a resident.",
+    "alreadyRemoved": "This person is no longer on the list.",
+    "notExpelled": "I couldn't take them out of the residents' chat, please do it by hand.",
+    "notTold": "I couldn't tell one of the superadmins: they need to open me and press Start.",
+    "welcome": "You're now a resident of Geliospace. What I can do: /start",
+    "welcomeWithLink": "You're now a resident of Geliospace. The residents' chat, the link works once: {link}\n\nWhat I can do: /start",
+    "linkSent": "I've sent them the link to the residents' chat.",
+    "linkToForward": "Forward them this link to the residents' chat. It works once, within {days} days:\n{link}",
+    "linkFailed": "I couldn't make a link to the residents' chat: check my rights there and invite them by hand.",
+    "whereToLink": "Send this in the private chat of the residents.",
+    "needsRights": "Make me an administrator who can invite and ban people, then send /link again.",
+    "linked": "This is the residents' chat, noted. Press the button to be able to check in at the hangar: a superadmin will confirm.",
+    "asks": "{name} from the residents' chat asks to be put on the list of residents.",
+    "asked": "I've asked the superadmins, please wait.",
+    "askedAlready": "Already asked, waiting for an answer.",
+    "nobodyToAsk": "I couldn't write to any superadmin: one of them needs to open me and press Start.",
+    "youAreAlready": "You're on the list already.",
+    "answered": "Somebody has already answered this.",
+    "declined": "{name}: not put on the list.",
+    "buttons": {
+      "add": "Add",
+      "remove": "Remove",
+      "back": "Back",
+      "choose": "Choose",
+      "cancel": "Cancel",
+      "claim": "I'm a resident",
+      "approve": "Put on the list",
+      "decline": "No"
+    }
+  }
+}

@@ -1,0 +1,202 @@
+import { locales } from '@geliospace/i18n';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { opening, residentsChat as residentsChatTable } from '@geliospace/database/schema';
+import {
+  anya,
+  bob,
+  boss,
+  guest,
+  publicChat,
+  residentsChat,
+  telegram,
+  type Telegram,
+} from '../testing.ts';
+
+let tg: Telegram;
+
+beforeEach(async () => {
+  vi.useFakeTimers({ now: Date.parse('2026-12-19T15:00:00Z'), toFake: ['Date'] }); // 19:00
+  tg = telegram();
+  await tg.addResident(anya);
+  await tg.addResident(bob);
+  await tg.say(boss, '/board', publicChat);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+const inChat = () => tg.messages.filter(({ chatId }) => chatId === publicChat.id);
+function board() {
+  const message = inChat().find(({ id }) => tg.pinned.has(id));
+  if (message === undefined) throw new Error('No board');
+  return message;
+}
+const press = (...[from, label]: [Parameters<Telegram['press']>[0], string]) =>
+  tg.press(from, label, publicChat, board());
+
+describe('the board', () => {
+  it('is pinned silently', () => {
+    expect(inChat()).toHaveLength(1);
+    expect(board().text).toBe('Никто не отметился. Хотите зайти, спросите в чате.');
+    expect(tg.calls.find(({ method }) => method === 'pinChatMessage')?.payload).toMatchObject({
+      disable_notification: true,
+    });
+  });
+
+  it('follows people without writing to the chat or naming them', async () => {
+    await press(guest, 'Зайду сегодня');
+    await press(anya, 'Я тут');
+    expect(board().text).toBe(
+      'Сейчас в ангаре кто-то есть. Хотите зайти, напишите в чат.\nСегодня собираются: 1',
+    );
+    expect(inChat()).toHaveLength(1);
+  });
+
+  it('follows what people tell the bot in private', async () => {
+    await tg.say(anya, '/here');
+    expect(board().text).toMatch(/^Сейчас в ангаре кто-то есть/);
+  });
+
+  it('answers "who is there" to each person according to what they may know', async () => {
+    await press(anya, 'Я тут');
+    expect((await press(bob, 'Кто там?')).text).toContain('Аня');
+    expect((await press(guest, 'Кто там?')).text).not.toContain('Аня');
+  });
+
+  it('sends a resident to the private chat when the list does not fit the pop-up', async () => {
+    for (let id = 20; id < 40; id++) {
+      await tg.say({ ...guest, id, first_name: `Константин ${id}` }, '/coming');
+    }
+    expect(await press(anya, 'Кто там?')).toMatchObject({
+      url: 'https://t.me/geliospace_test_bot?start=who',
+    });
+  });
+
+  it.each(['Я тут', 'Гостям можно'])('refuses a guest who presses "%s"', async (label) => {
+    expect((await press(guest, label)).text).toMatch(/^Это для резидентов/);
+    expect(board().text).toMatch(/^Никто не отметился/);
+  });
+
+  it.each(locales)('fits every pop-up into the 200 characters of Telegram (%s)', async (locale) => {
+    const speaks = (person: typeof anya) => ({ ...person, language_code: locale });
+    for (const [person, label] of [
+      [guest, 'Зайду сегодня'],
+      [guest, 'Я тут'],
+      [guest, 'Кто там?'],
+      [guest, 'Меня нет'],
+      [anya, 'Зайду сегодня'],
+      [anya, 'Гостям можно'],
+      [guest, 'Зайду сегодня'],
+      [anya, 'Зайду сегодня'],
+      [anya, 'Закрыть для гостей'],
+    ] as const) {
+      const { text = '' } = await press(speaks(person), label);
+      expect(text).not.toBe('');
+      expect(text.length).toBeLessThanOrEqual(200);
+    }
+  });
+});
+
+describe('being open for guests', () => {
+  it('is announced once and taken back when it is over', async () => {
+    await press(anya, 'Гостям можно');
+    await press(bob, 'Я тут');
+    await tg.syncBoard();
+    expect(inChat()).toHaveLength(2);
+    expect(inChat()[1]?.text).toMatch(/^☀️ Открыто для гостей/);
+    await press(anya, 'Закрыть для гостей');
+    expect(inChat()[1]?.text).toMatch(/уже закрыто/);
+    // Nobody is thrown out.
+    expect((await press(anya, 'Кто там?')).text).toMatch(/Аня[^]*Bob/);
+  });
+
+  it('ends with the last person who leaves or is forgotten', async () => {
+    await press(anya, 'Гостям можно');
+    await tg.say(bob, '/here 20:00');
+    await press(anya, 'Меня нет');
+    expect(board().text).toMatch(/^☀️ Открыто/);
+    vi.setSystemTime(Date.parse('2026-12-19T16:00:00Z'));
+    await tg.syncBoard();
+    expect(board().text).toMatch(/^Никто не отметился/);
+    expect(inChat()[1]?.text).toMatch(/уже закрыто/);
+    // The next person to come does not open the door by accident.
+    await press(bob, 'Я тут');
+    expect(board().text).toMatch(/^Сейчас в ангаре кто-то есть/);
+  });
+
+  it('is announced once even if two updates come together', async () => {
+    await tg.say(anya, '/here');
+    await tg.database.insert(opening).values({ onlyRow: 1 });
+    await Promise.all([tg.syncBoard(), tg.syncBoard()]);
+    expect(inChat()).toHaveLength(2);
+  });
+
+  it('is announced later if Telegram refused the first time', async () => {
+    tg.refusals.set('sendMessage', { code: 500, description: 'Internal Server Error' });
+    await expect(press(anya, 'Гостям можно')).rejects.toThrow('Refused');
+    tg.refusals.clear();
+    await tg.syncBoard();
+    expect(inChat()).toHaveLength(2);
+  });
+});
+
+describe('trouble with the chat', () => {
+  it('catches up after Telegram asked to slow down', async () => {
+    tg.refusals.set('editMessageText', { code: 429, description: 'Too Many Requests' });
+    await press(anya, 'Я тут');
+    expect(board().text).toMatch(/^Никто/);
+    tg.refusals.clear();
+    await tg.syncBoard();
+    expect(board().text).toMatch(/^Сейчас/);
+  });
+
+  it('forgets a board that somebody deleted', async () => {
+    tg.messages.length = 0;
+    await tg.say(anya, '/here');
+    const before = tg.calls.length;
+    await tg.syncBoard();
+    expect(tg.calls).toHaveLength(before);
+  });
+});
+
+it('goes on working in private after the bot was removed from the chat', async () => {
+  tg.refusals.set('editMessageText', { code: 403, description: 'Forbidden: bot was kicked' });
+  expect(await tg.say(anya, '/open')).toMatch(/^Открыто/);
+  tg.refusals.clear();
+  await tg.syncBoard();
+  expect(inChat()).toHaveLength(1);
+});
+
+describe('/board', () => {
+  it('moves the board and leaves the old one without buttons', async () => {
+    const old = board();
+    await press(anya, 'Гостям можно');
+    await tg.say(boss, '/board', publicChat);
+    expect(board().id).not.toBe(old.id);
+    expect(old).toMatchObject({ text: expect.stringMatching(/больше не обновляется/) as string });
+    expect(old.keyboard).toBeUndefined();
+    // Still the one announcement.
+    expect(inChat()).toHaveLength(3);
+  });
+
+  it('stays in the topic where it was asked for', async () => {
+    const topic = { is_topic_message: true, message_thread_id: 55 };
+    await tg.say(boss, '/board', publicChat, topic);
+    await press(anya, 'Гостям можно');
+    const sent = tg.calls.filter(({ method }) => method === 'sendMessage').slice(-2);
+    expect(sent.map(({ payload }) => payload['message_thread_id'])).toEqual([55, 55]);
+  });
+
+  it('is for superadmins, public chats and bots with the right to pin', async () => {
+    const id = board().id;
+    expect(await tg.say(anya, '/board', publicChat)).toMatch(/только суперадмины/);
+    expect(await tg.say(boss, '/board')).toMatch(/в общем чате/);
+    await tg.database.insert(residentsChatTable).values({ onlyRow: 1, chatId: residentsChat.id });
+    expect(await tg.say(boss, '/board', residentsChat)).toMatch(/чат резидентов/);
+    tg.demote();
+    expect(await tg.say(boss, '/board', publicChat)).toMatch(/администратором/);
+    expect(board().id).toBe(id);
+  });
+});

@@ -1,0 +1,21 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "ui": "stream",
+  "tasks": {
+    // Apps import packages as source. This makes a change in a package invalidate its dependents.
+    "transit": { "dependsOn": ["^transit"] },
+    "dev": { "cache": false, "persistent": true },
+    "typegen": { "outputs": ["next-env.d.ts", ".next/types/**"] },
+    "typecheck": { "dependsOn": ["transit", "typegen"] },
+    "test": { "dependsOn": ["transit"] },
+    "build": {
+      "dependsOn": ["transit"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    // Writes to .next as well, so it must not run next to build.
+    "build:worker": {
+      "dependsOn": ["transit", "build"],
+      "outputs": [".open-next/**", "dist/worker/**"]
+    }
+  }
+}

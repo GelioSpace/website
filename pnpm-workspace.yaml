@@ -1,0 +1,30 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalog:
+  '@cloudflare/workers-types': ^5.20261217.1
+  '@types/node': ^24.0.0
+  # The first version with a driver for Node's own SQLite. Pinned until 1.0 is out.
+  drizzle-kit: 1.0.0-rc.6
+  drizzle-orm: 1.0.0-rc.6
+  # typescript-eslint and eslint-config-next do not accept TypeScript 6.1+ yet.
+  typescript: ~6.0.3
+  use-intl: ^4.16.2
+  vitest: ^5.1.2
+  wrangler: ^4.176.0
+  zod: ^4.6.7
+
+# Never install a release younger than pnpm's minimum age without saying so here.
+minimumReleaseAgeStrict: true
+
+overrides:
+  # OpenNext pins a version with GHSA-6jpm-p5cq-9q44. Drop this once it moves past it.
+  terser: ^5.51.3
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+  # Pulled in by next-intl for message extraction, which we do not use.
+  '@parcel/watcher': false
+  '@swc/core': false

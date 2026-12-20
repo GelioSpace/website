@@ -1,0 +1,13 @@
+**/node_modules
+**/.next
+**/.open-next
+**/.wrangler
+**/.turbo
+**/dist
+**/.env
+**/.env.*
+bot.env
+deploy
+**/.dev.vars
+.git
+playground

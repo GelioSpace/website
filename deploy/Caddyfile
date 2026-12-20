@@ -1,0 +1,19 @@
+# Add to the Caddyfile of the server (/var/lib/caddy/Caddyfile on geliofront), then: systemctl reload caddy
+(geliospace) {
+	reverse_proxy 127.0.0.1:3000 {
+		# The container is away for a few seconds when a new release starts.
+		lb_try_duration 20s
+	}
+}
+
+https://gelio.space {
+	encode zstd gzip
+	import geliospace
+}
+
+# curl starts here and does not follow redirects, so it gets its text page straight away.
+http://gelio.space {
+	@browser not header User-Agent curl/*
+	redir @browser https://{host}{uri} permanent
+	import geliospace
+}

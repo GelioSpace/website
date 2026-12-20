@@ -1,0 +1,102 @@
+import { coordinates, links, openDay, walkFromMetroMinutes } from '@geliospace/space';
+import { Bot } from 'grammy';
+
+import { Board } from './board/board.ts';
+import { boardCommands } from './board/commands.ts';
+import { BoardStore } from './board/store.ts';
+import type { Database } from '@geliospace/database';
+import { translatorFor, translatorForLanguage } from './messages.ts';
+import { personOf, Presence } from './presence/commands.ts';
+import { PresenceStore } from './presence/store.ts';
+import { residentsCommands } from './residents/commands.ts';
+import { Membership } from './residents/membership.ts';
+import { Residents } from './residents/store.ts';
+
+export interface BotOptions {
+  token: string;
+  /** Telegram ids of those who decide who is a resident. */
+  superadmins: readonly number[];
+  database: Database;
+}
+
+export interface GeliospaceBot {
+  bot: Bot;
+  /** Marks expire by themselves, so the pinned message has to be looked at about once a minute. */
+  syncBoard: () => Promise<void>;
+}
+
+/** The bot itself. How updates reach it (polling or webhook) is up to the entry point. */
+export function createBot({ token, superadmins, database }: BotOptions): GeliospaceBot {
+  const bot = new Bot(token);
+  const residents = new Residents(database, superadmins);
+  const presenceStore = new PresenceStore(database);
+  const board = new Board(bot.api, new BoardStore(database), presenceStore);
+  const presence = new Presence(presenceStore, residents, board);
+  const membership = new Membership(bot.api, residents, presenceStore, board);
+
+  bot.command(['start', 'help'], async (ctx) => {
+    const t = translatorFor(ctx);
+    const person = personOf(ctx);
+    const isResident = await residents.has(person?.id);
+    // The sticker at the door opens t.me/<bot>?start=here, the pinned message may open ?start=who.
+    if (ctx.chat.type === 'private' && (ctx.match === 'here' || ctx.match === 'who')) {
+      if (ctx.match === 'here' && isResident && person !== undefined) {
+        await ctx.reply(await presence.arrive(ctx, person));
+        await board.sync();
+      }
+      await presence.show(ctx);
+      return;
+    }
+    const isPrivate = ctx.chat.type === 'private';
+    await ctx.reply(
+      [
+        t('Bot.start', { chat: links.chat }),
+        ...(isPrivate && isResident ? [t('Bot.startResidents')] : []),
+        ...(isPrivate && residents.isSuperadmin(person?.id) ? [t('Bot.startSuperadmins')] : []),
+      ].join('\n\n'),
+    );
+    if (isPrivate) await presence.show(ctx);
+  });
+
+  bot.command('when', async (ctx) => {
+    const t = translatorFor(ctx);
+    await ctx.reply(`${t('Space.schedule', openDay)}\n\n${t('Space.otherDays')}\n${links.chat}`);
+  });
+
+  bot.command('where', async (ctx) => {
+    const t = translatorFor(ctx);
+    await ctx.replyWithLocation(coordinates.latitude, coordinates.longitude);
+    await ctx.reply(
+      [
+        t('Space.walk', { minutes: walkFromMetroMinutes }),
+        t('Space.address'),
+        t('Space.gate'),
+        links.chat,
+      ].join('\n\n'),
+    );
+  });
+
+  bot.on('message:new_chat_members', async (ctx) => {
+    const people = ctx.message.new_chat_members.filter((member) => !member.is_bot);
+    const [first] = people;
+    if (first === undefined) return;
+    // The greeting is for newcomers, and residents have been here before.
+    if (ctx.chat.id === (await residents.chatId())) return;
+    const t = translatorForLanguage(first.language_code);
+    await ctx.reply(
+      t('Bot.welcome', {
+        name: people.map((person) => person.first_name).join(', '),
+        schedule: t('Space.schedule', openDay),
+        otherDays: t('Space.otherDays'),
+      }),
+    );
+  });
+
+  bot.use(
+    presence.commands(),
+    boardCommands(board, residents),
+    residentsCommands(residents, membership),
+  );
+
+  return { bot, syncBoard: () => board.sync() };
+}

@@ -1,0 +1,59 @@
+name: release
+
+# Points the tag `live` at the images of a commit; the server picks them up by itself.
+# CI calls it after every push to main. Started by hand with an older commit, it is the way back.
+on:
+  workflow_call:
+    inputs:
+      commit:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full hash of a commit that has been released before
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      COMMIT: ${{ inputs.commit }}
+    steps:
+      # The list of images is in compose.yaml, as it was in that commit.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+      - name: Point live at the commit
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          images=$(RELEASE=$COMMIT docker compose --profile '*' config --images)
+          for image in $images; do docker buildx imagetools inspect "$image" > /dev/null; done
+          for image in $images; do docker buildx imagetools create --tag "${image%:*}:live" "$image"; done
+
+      # A red job here means the server did not take the release. The repository variable SITE_URL
+      # (https://...) turns this on once the website is up.
+      - name: Wait until the website runs it
+        if: vars.SITE_URL != ''
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          for _ in $(seq 60); do
+            running=$(curl --silent --fail --max-time 5 "$SITE_URL/version" || true)
+            if [ "$running" = "$COMMIT" ]; then echo "running $running"; exit 0; fi
+            sleep 10
+          done
+          echo "::error::the website still runs '$running'"
+          exit 1

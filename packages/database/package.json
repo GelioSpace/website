@@ -1,0 +1,29 @@
+{
+  "name": "@geliospace/database",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./backup": "./src/backup.ts",
+    "./d1": "./src/d1.ts",
+    "./schema": "./src/schema.ts",
+    "./sqlite": "./src/sqlite.ts",
+    "./site/d1": "./src/site/d1.ts",
+    "./site/sqlite": "./src/site/sqlite.ts"
+  },
+  "scripts": {
+    "migration": "drizzle-kit generate",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "drizzle-orm": "catalog:"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "catalog:",
+    "@types/node": "catalog:",
+    "drizzle-kit": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
