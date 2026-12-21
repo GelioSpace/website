@@ -7,7 +7,7 @@ the server, and GitHub holds no key to the server.
 What runs:
 
 - **web**, the website. Always on.
-- **clock** looks after the database and fetches the temperature. Always on, needs no settings.
+- **keeper** looks after the database and fetches the temperature. Always on, needs no settings.
 - **bot**, the Telegram bot. Off until it is given a token.
 
 ## First time
@@ -64,13 +64,13 @@ Hand secrets over through a password manager or a one-time link, never through a
 
 ## The temperature
 
-The website shows the temperature in the hangar if the clock can read it from Home Assistant:
+The website shows the temperature in the hangar if the keeper can read it from Home Assistant:
 
 ```sh
 cd /srv/geliospace
-echo HASS_HOST=home.example.org > clock.env   # only the name, no https://
-mkdir -p secrets/clock
-nano secrets/clock/hass_token                 # paste the token, save
+echo HASS_HOST=home.example.org > keeper.env   # only the name, no https://
+mkdir -p secrets/keeper
+nano secrets/keeper/hass_token                 # paste the token, save
 chown -R 65532 secrets && chmod -R go= secrets
 ./update.sh
 ```
@@ -96,33 +96,33 @@ Then set it up in Telegram, see "Who is in the hangar" in the [main README](../R
 
 Paths are inside `/srv/geliospace`.
 
-| Name               | Where                           | What                                         |
-| ------------------ | ------------------------------- | -------------------------------------------- |
-| `BOT_TOKEN`        | file `secrets/bot/bot_token`    | Secret. From @BotFather                      |
-| `SUPERADMIN_IDS`   | `bot.env`                       | Telegram ids, separated by commas            |
-| `HASS_HOST`        | `clock.env`                     | Home Assistant's address, without `https://` |
-| `HASS_TOKEN`       | file `secrets/clock/hass_token` | Secret. Token of the user `website`          |
-| `COMPOSE_PROFILES` | `.env`                          | `bot` turns the bot on                       |
-| `WEB_PORT`         | `.env`                          | Only if port 3000 is taken                   |
-| GitHub token       | `docker login`                  | Secret. Only while the images are private    |
-| `SITE_URL`         | GitHub, repository variables    | The website's address, after the launch      |
+| Name               | Where                            | What                                         |
+| ------------------ | -------------------------------- | -------------------------------------------- |
+| `BOT_TOKEN`        | file `secrets/bot/bot_token`     | Secret. From @BotFather                      |
+| `SUPERADMIN_IDS`   | `bot.env`                        | Telegram ids, separated by commas            |
+| `HASS_HOST`        | `keeper.env`                     | Home Assistant's address, without `https://` |
+| `HASS_TOKEN`       | file `secrets/keeper/hass_token` | Secret. Token of the user `website`          |
+| `COMPOSE_PROFILES` | `.env`                           | `bot` turns the bot on                       |
+| `WEB_PORT`         | `.env`                           | Only if port 3000 is taken                   |
+| GitHub token       | `docker login`                   | Secret. Only while the images are private    |
+| `SITE_URL`         | GitHub, repository variables     | The website's address, after the launch      |
 
 After a change:
 
-- in `.env`, `bot.env` or `clock.env`: run `./update.sh`, or wait two minutes;
-- in a secret file only: `docker compose restart clock` (or `bot`) in `/srv/geliospace`. The apps read
+- in `.env`, `bot.env` or `keeper.env`: run `./update.sh`, or wait two minutes;
+- in a secret file only: `docker compose restart keeper` (or `bot`) in `/srv/geliospace`. The apps read
   secrets only when they start.
 
 Everything is in files on purpose. The timer starts the apps with what is in these files, so a variable
 typed into the shell would be lost on its next run.
 
-When developing, all of these, secrets included, go into `apps/clock/.env` and `apps/bot/.env`. Use another
+When developing, all of these, secrets included, go into `apps/keeper/.env` and `apps/bot/.env`. Use another
 bot's token there.
 
 ## The database
 
 It lives in the Docker volume `geliospace_database`, which is the folder
-`/var/lib/docker/volumes/geliospace_database/_data`. Once a day the clock puts a copy into `backups` there
+`/var/lib/docker/volumes/geliospace_database/_data`. Once a day the keeper puts a copy into `backups` there
 and keeps the last seven, plus one made before the last change of the tables. The copies leave out who was
 in the hangar, on purpose.
 
@@ -156,7 +156,7 @@ docker compose -f /srv/geliospace/compose.yaml stop &&
 ```sh
 cd /srv/geliospace
 docker compose ps                   # what runs, and whether it is healthy
-docker compose logs --tail 50 web   # or clock, bot
+docker compose logs --tail 50 web   # or keeper, bot
 journalctl -t geliospace            # what the timer did (journalctl -u geliospace on NixOS)
 ```
 

@@ -1,5 +1,5 @@
 {
-  "name": "@geliospace/clock",
+  "name": "@geliospace/keeper",
   "private": true,
   "type": "module",
   "scripts": {

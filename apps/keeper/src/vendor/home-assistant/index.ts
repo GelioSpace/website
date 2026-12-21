@@ -15,7 +15,7 @@ const sensors: Record<Place, string> = {
   downstairs: 'sensor.office_temp_temperature',
 };
 
-/** Nothing when the clock is run without Home Assistant. Half of the settings is a mistake. */
+/** Nothing when the keeper is run without Home Assistant. Half of the settings is a mistake. */
 export function parseHomeAssistant(env: {
   HASS_HOST?: string | undefined;
   HASS_TOKEN?: string | undefined;

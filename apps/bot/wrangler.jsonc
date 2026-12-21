@@ -3,7 +3,7 @@
   "name": "geliospace-bot",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
-  // Made and migrated with the clock, see the README.
+  // Made and migrated with the keeper, see the README.
   "d1_databases": [{ "binding": "DB", "database_name": "geliospace" }],
   // Marks expire by themselves, and the pinned message has to follow.
   "triggers": { "crons": ["* * * * *"] },

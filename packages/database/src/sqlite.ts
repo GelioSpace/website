@@ -9,7 +9,7 @@ import { readMigrationFiles } from 'drizzle-orm/migrator';
 /** The apps share the file, so one may have to wait for another. */
 const busyTimeout = 5000;
 
-/** Opens the file and brings its tables up to date. Only the clock does this, so nobody races it. */
+/** Opens the file and brings its tables up to date. Only the keeper does this, so nobody races it. */
 export function sqliteDatabase(path: string, migrationsFolder: string) {
   const database = drizzle({ client: new DatabaseSync(path, { timeout: busyTimeout }) });
   migrate(database, { migrationsFolder });
@@ -17,8 +17,8 @@ export function sqliteDatabase(path: string, migrationsFolder: string) {
 }
 
 /**
- * Opens the file for an app that writes to it but leaves migrating to the clock. Waits while the
- * clock has not made the file or not applied every migration this app knows, then gives up.
+ * Opens the file for an app that writes to it but leaves migrating to the keeper. Waits while the
+ * keeper has not made the file or not applied every migration this app knows, then gives up.
  */
 export async function currentSqliteDatabase(
   path: string,
@@ -33,7 +33,7 @@ export async function currentSqliteDatabase(
       return drizzle({ client: new DatabaseSync(path, { timeout: busyTimeout }) });
     }
     if (Date.now() >= deadline) {
-      throw new Error(`${path} lacks the migrations ${missing.join(', ')}. Is the clock running?`);
+      throw new Error(`${path} lacks the migrations ${missing.join(', ')}. Is the keeper running?`);
     }
     await setTimeout(pause);
   }

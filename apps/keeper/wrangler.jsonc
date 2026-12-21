@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "geliospace-clock",
+  "name": "geliospace-keeper",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   // Shared with the bot and the website. Create it once and add the database_id it prints to all

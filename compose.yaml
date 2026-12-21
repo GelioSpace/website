@@ -1,5 +1,5 @@
 # The same file builds the images here and runs the ready ones on the server, where it lies alone
-# with update.sh, .env, clock.env, bot.env and the folder secrets next to it. See deploy/README.md.
+# with update.sh, .env, keeper.env, bot.env and the folder secrets next to it. See deploy/README.md.
 name: geliospace
 
 # Docker keeps logs without any limit by default.
@@ -32,10 +32,10 @@ services:
       start_interval: 1s
 
   # Owns the database: migrates it, copies it daily, and writes what Home Assistant says into it.
-  # Settings in clock.env and secrets/clock (apps/clock/.env when developing), all of them optional.
-  clock:
-    image: ghcr.io/geliospace/clock:${RELEASE:-live}
-    build: { context: ., target: clock }
+  # Settings in keeper.env and secrets/keeper (apps/keeper/.env when developing), all of them optional.
+  keeper:
+    image: ghcr.io/geliospace/keeper:${RELEASE:-live}
+    build: { context: ., target: keeper }
     restart: unless-stopped
     logging: *logging
     init: true
@@ -44,11 +44,11 @@ services:
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
     env_file:
-      - { path: apps/clock/.env, required: false }
-      - { path: clock.env, required: false }
+      - { path: apps/keeper/.env, required: false }
+      - { path: keeper.env, required: false }
     environment: { DATABASE_PATH: /data/geliospace.db, HASS_TOKEN_FILE: /run/secrets/hass_token }
     # Docker makes an empty folder if there is none. Files, not variables: see readSecret.
-    volumes: ['database:/data', './secrets/clock:/run/secrets:ro']
+    volumes: ['database:/data', './secrets/keeper:/run/secrets:ro']
 
   # Needs a token in secrets/bot (apps/bot/.env when developing). Off until COMPOSE_PROFILES=bot.
   bot:
@@ -67,8 +67,8 @@ services:
       - { path: bot.env, required: false }
     environment: { DATABASE_PATH: /data/geliospace.db, BOT_TOKEN_FILE: /run/secrets/bot_token }
     volumes: ['database:/data', './secrets/bot:/run/secrets:ro']
-    # Not required: the bot waits for the migrations by itself. This only starts the clock first.
-    depends_on: [clock]
+    # Not required: the bot waits for the migrations by itself. This only starts the keeper first.
+    depends_on: [keeper]
 
 volumes:
   database:

@@ -28,7 +28,7 @@ let fromFile: SiteData | undefined;
 async function openSiteData(): Promise<SiteData | undefined> {
   const path = process.env['DATABASE_PATH'];
   if (path) {
-    // The clock makes the file when it first starts.
+    // The keeper makes the file when it first starts.
     if (!fromFile && existsSync(path)) {
       const { sqliteSiteData } = await import('@geliospace/database/site/sqlite');
       fromFile = sqliteSiteData(path);

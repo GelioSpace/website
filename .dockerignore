@@ -7,7 +7,7 @@
 **/.env
 **/.env.*
 bot.env
-clock.env
+keeper.env
 secrets/
 deploy
 **/.dev.vars

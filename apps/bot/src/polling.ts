@@ -14,7 +14,7 @@ import { parseSuperadmins } from './env.ts';
 const migrations = join(import.meta.dirname, '../../../packages/database/migrations');
 const token = requireSecret('BOT_TOKEN');
 const superadmins = parseSuperadmins(requireEnv('SUPERADMIN_IDS'));
-// The clock migrates the file. The bot starts once it has every table this version knows.
+// The keeper migrates the file. The bot starts once it has every table this version knows.
 const database = await currentSqliteDatabase(requireEnv('DATABASE_PATH'), migrations);
 const { bot, syncBoard } = createBot({ token, superadmins, database });
 

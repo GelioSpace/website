@@ -48,17 +48,17 @@ jobs:
         with:
           node-version-file: .node-version
       - run: docker compose build --pull
-      - run: docker compose up -d --wait --wait-timeout 60 --no-build web clock
+      - run: docker compose up -d --wait --wait-timeout 60 --no-build web keeper
       - run: node scripts/smoke.ts http://127.0.0.1:3000
       # Telegram turning down a made-up token proves that the bundled bot starts and reaches it.
       # Bundling without --keep-names breaks every request, and the tests do not run the bundle.
       - run: |
           output=$(docker compose run --rm --env BOT_TOKEN=1:none --env SUPERADMIN_IDS=1 bot 2>&1 || true)
           echo "$output" | grep --extended-regexp "'setMyCommands' failed! \((401|404):"
-      # The clock has migrated, made the first daily copy, and is still running.
+      # The keeper has migrated, made the first daily copy, and is still running.
       - run: |
-          docker compose exec clock /nodejs/bin/node -e "process.exit(require('node:fs').readdirSync('/data/backups').some((f) => /^\d{4}-\d\d-\d\d\.db$/.test(f)) ? 0 : 1)"
-          test -z "$(docker compose logs clock)"
+          docker compose exec keeper /nodejs/bin/node -e "process.exit(require('node:fs').readdirSync('/data/backups').some((f) => /^\d{4}-\d\d-\d\d\.db$/.test(f)) ? 0 : 1)"
+          test -z "$(docker compose logs keeper)"
       - if: github.event_name != 'pull_request'
         env:
           GITHUB_TOKEN: ${{ github.token }}

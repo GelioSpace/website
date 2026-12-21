@@ -10,13 +10,13 @@ pnpm --filter @geliospace/web dev   # the website, http://localhost:3000
 pnpm check                          # types, tests, lint, formatting
 ```
 
-The website runs without anything else. To see the hangar's status and temperature on it, run the clock
+The website runs without anything else. To see the hangar's status and temperature on it, run the keeper
 and the bot too:
 
-1. Copy `.env.example` to `.env` in `apps/clock` and `apps/bot` and fill them in. Take a separate test
+1. Copy `.env.example` to `.env` in `apps/keeper` and `apps/bot` and fill them in. Take a separate test
    bot from @BotFather: starting the bot locally removes the webhook of the bot whose token it gets.
 2. Put `DATABASE_PATH=../../geliospace.db` into `apps/web/.env.local`. All three share that file.
-3. `pnpm --filter @geliospace/clock dev` first (it creates the database), then
+3. `pnpm --filter @geliospace/keeper dev` first (it creates the database), then
    `pnpm --filter @geliospace/bot dev`.
 
 CI runs `pnpm check`, then builds the Workers bundles and the containers and tests the running site. A
@@ -26,7 +26,7 @@ push to `main` that passes goes live.
 
 - `apps/web`: Next.js, next-intl, Tailwind, shadcn (Base UI)
 - `apps/bot`: grammY. `bot.ts` is the bot, `polling.ts` and `worker.ts` are two ways to run it
-- `apps/clock`: owns the database (migrations, daily copies) and brings in what the hangar's devices say.
+- `apps/keeper`: owns the database (migrations, daily copies) and brings in what the hangar's devices say.
   Each device has its own directory in `src/vendor`; nothing else knows their names
 - `packages/service`: settings and error reports, for the apps that run without stopping
 - `packages/database`: the database shared by the apps
@@ -40,14 +40,14 @@ Apps import packages as TypeScript source, so packages have no build step.
 |         | Own server                                   | Cloudflare Workers                                                 | Vercel                    |
 | ------- | -------------------------------------------- | ------------------------------------------------------------------ | ------------------------- |
 | Website | `docker compose up -d --build`               | `pnpm --filter @geliospace/web build:worker`, then `deploy:worker` | root directory `apps/web` |
-| Clock   | the same command starts it                   | `pnpm --filter @geliospace/clock deploy:worker`                    | use one of the other two  |
+| Keeper  | the same command starts it                   | `pnpm --filter @geliospace/keeper deploy:worker`                   | use one of the other two  |
 | Bot     | `docker compose --profile bot up -d --build` | `pnpm --filter @geliospace/bot deploy:worker`                      | use one of the other two  |
 
 Our server builds nothing: GitHub makes the images and the server takes them by itself. How to set it
 up is in [deploy/README.md](deploy/README.md). Nothing is deployed yet, and Vercel is the one host we
 have not tried a build on.
 
-On Workers the three apps share one D1 database. Make it first, in `apps/clock`:
+On Workers the three apps share one D1 database. Make it first, in `apps/keeper`:
 
 ```sh
 pnpm wrangler d1 create geliospace   # put the database_id it prints into wrangler.jsonc of all apps
@@ -57,12 +57,12 @@ pnpm migrate:worker                  # again after every new migration, before d
 Then deploy the apps. Each takes its secrets with `pnpm wrangler secret put <NAME>` in its folder:
 
 - website: no secrets, the commands are in the table above.
-- clock: `HASS_HOST` and `HASS_TOKEN`, then `pnpm deploy:worker`. Only needed for the temperature.
+- keeper: `HASS_HOST` and `HASS_TOKEN`, then `pnpm deploy:worker`. Only needed for the temperature.
 - bot: `BOT_TOKEN`, `WEBHOOK_SECRET` and `SUPERADMIN_IDS`, then `pnpm deploy:worker`. Then
   `pnpm webhook:set` points Telegram at it; it reads `BOT_TOKEN`, `WEBHOOK_URL` and `WEBHOOK_SECRET`
   from `apps/bot/.env`.
 
-On our own server the database is a SQLite file in the `database` volume. The clock migrates it when it
+On our own server the database is a SQLite file in the `database` volume. The keeper migrates it when it
 starts, and the bot waits for that.
 
 To keep every host working:
@@ -75,7 +75,7 @@ To keep every host working:
 
 ## The database
 
-The clock owns it: it alone migrates and copies it. The clock and the bot write, each into its own tables;
+The keeper owns it: it alone migrates and copies it. The keeper and the bot write, each into its own tables;
 the website only reads.
 
 - The tables are described in `packages/database/src/schema.ts` (Drizzle), and the types come from there.
@@ -84,25 +84,25 @@ the website only reads.
   promise a number. A test compares the migrations with the schema and catches both mistakes.
 - The website gets only what `packages/database/src/site` gives out, because the tables hold names and invite
   links. The linter keeps it from importing anything else.
-- On our own server the clock copies the database once a day (`packages/database/src/backup.ts`); D1 has its
+- On our own server the keeper copies the database once a day (`packages/database/src/backup.ts`); D1 has its
   own Time Travel.
-- The website has to work without the database: the clock may not have run yet, and Vercel has none.
+- The website has to work without the database: the keeper may not have run yet, and Vercel has none.
 - Drizzle is pinned to a release candidate of 1.0, the first version with a driver for Node's own SQLite.
 
 ## The temperature
 
-Every minute the clock copies two readings from the hangar's Home Assistant into the database, and the
+Every minute the keeper copies two readings from the hangar's Home Assistant into the database, and the
 website reads them there. A sensor silent for an hour is not shown.
 
 The first screen asks `/now.json` whether the hangar is open and how warm it is (`components/home/now.tsx`).
 The pages themselves are prerendered, so without an answer they keep the advice that is true on any day.
 
-- The sensors are listed in `apps/clock/src/vendor/home-assistant`. The rest of the clock knows only places
+- The sensors are listed in `apps/keeper/src/vendor/home-assistant`. The rest of the keeper knows only places
   and readings, so another source replaces it without touching anything else.
 - `HASS_TOKEN` is a long-lived token of the Home Assistant user `website`, who is in the group
   `system-read-only`. The interface does not show that group, so check after editing the user there that the
   token still cannot switch anything. It can read everything, cameras and people included, so it stays
-  with the clock and never goes to the website.
+  with the keeper and never goes to the website.
 
 ## Without a browser
 

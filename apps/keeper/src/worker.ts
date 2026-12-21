@@ -15,7 +15,7 @@ export default {
   async scheduled(_event: unknown, env: Env): Promise<void> {
     const home = parseHomeAssistant(env);
     if (!home)
-      throw new Error('Missing secrets HASS_HOST and HASS_TOKEN: the clock has no other work');
+      throw new Error('Missing secrets HASS_HOST and HASS_TOKEN: the keeper has no other work');
     await syncTemperature(d1Database(env.DB), homeAssistantThermometer(home));
   },
 };

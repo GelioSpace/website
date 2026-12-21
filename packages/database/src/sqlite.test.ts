@@ -79,7 +79,7 @@ it('does not put names and links into errors, which end up in the log', async ()
   expect(inspect(error)).not.toMatch(/Аня|t\.me/);
 });
 
-it('lets an app that does not migrate wait for the clock to make the file', async () => {
+it('lets an app that does not migrate wait for the keeper to make the file', async () => {
   const path = join(temporaryDirectory(), 'shared.db');
   const opening = currentSqliteDatabase(path, migrations, { pause: 5 });
   await new Promise((resolve) => setTimeout(resolve, 20));
@@ -88,7 +88,7 @@ it('lets an app that does not migrate wait for the clock to make the file', asyn
   expect(await database.select().from(schema.presence)).toEqual([]);
 });
 
-it('names the migrations the clock has not applied when it gives up', async () => {
+it('names the migrations the keeper has not applied when it gives up', async () => {
   const directory = temporaryDirectory();
   const [first, ...rest] = readdirSync(migrations).sort();
   if (!first || rest.length === 0) throw new Error('The test needs at least two migrations');

@@ -27,13 +27,13 @@ ARG COMMIT=unknown
 ENV COMMIT=$COMMIT
 CMD ["apps/web/server.js"]
 
-FROM runtime AS clock
-COPY --from=build /repo/apps/clock/dist/main.js ./apps/clock/dist/
+FROM runtime AS keeper
+COPY --from=build /repo/apps/keeper/dist/main.js ./apps/keeper/dist/
 COPY packages/database/migrations ./packages/database/migrations
 VOLUME /data
-CMD ["apps/clock/dist/main.js"]
+CMD ["apps/keeper/dist/main.js"]
 
-# Keeps the migrations only to check that the clock has applied them.
+# Keeps the migrations only to check that the keeper has applied them.
 FROM runtime AS bot
 COPY --from=build /repo/apps/bot/dist/polling.js ./apps/bot/dist/
 COPY packages/database/migrations ./packages/database/migrations

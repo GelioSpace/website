@@ -6,7 +6,7 @@
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "geliospace-web" }],
-  // Made and migrated with the clock, see the README.
+  // Made and migrated with the keeper, see the README.
   "d1_databases": [{ "binding": "DB", "database_name": "geliospace" }],
   "observability": { "enabled": true },
 }
