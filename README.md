@@ -53,7 +53,7 @@ pnpm deploy:worker                   # only for the temperature: needs the secre
 The bot needs three secrets, `BOT_TOKEN`, `WEBHOOK_SECRET` and `SUPERADMIN_IDS` (`wrangler secret put`).
 In `apps/bot`: `pnpm deploy:worker`, then `pnpm webhook:set`.
 
-On our own server it is a SQLite file in the `database` volume. The clock migrates it when it starts,
+On our own server the database is a SQLite file in the `database` volume. The clock migrates it when it starts,
 and the bot waits for that.
 
 To keep every host working:
