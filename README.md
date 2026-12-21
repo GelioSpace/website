@@ -6,15 +6,21 @@ You need Node 24 and pnpm (`corepack enable` picks the right version of pnpm).
 
 ```sh
 pnpm install
-pnpm --filter @geliospace/web dev   # http://localhost:3000
+pnpm --filter @geliospace/web dev   # the website, http://localhost:3000
 pnpm check                          # types, tests, lint, formatting
 ```
 
-CI runs the same check, then builds the Workers bundle and the containers and tests the running site.
-A push to `main` that passes is released.
+The website runs without anything else. To see the hangar's status and temperature on it, run the clock
+and the bot too:
 
-The bot needs `apps/bot/.env`, see `.env.example` next to it. Use a separate test bot for
-development: starting it locally removes the webhook of the bot whose token it is given.
+1. Copy `.env.example` to `.env` in `apps/clock` and `apps/bot` and fill them in. Take a separate test
+   bot from @BotFather: starting the bot locally removes the webhook of the bot whose token it gets.
+2. Put `DATABASE_PATH=../../geliospace.db` into `apps/web/.env.local`. All three share that file.
+3. `pnpm --filter @geliospace/clock dev` first (it creates the database), then
+   `pnpm --filter @geliospace/bot dev`.
+
+CI runs `pnpm check`, then builds the Workers bundles and the containers and tests the running site. A
+push to `main` that passes goes live.
 
 ## Layout
 
@@ -27,8 +33,7 @@ development: starting it locally removes the webhook of the bot whose token it i
 - `packages/space`: facts that are the same in every language: coordinates, hours, links
 - `packages/i18n`: the list of languages, language matching, wording shared by the apps
 
-Apps import packages as TypeScript source, so packages have no build step. Something in another
-language gets its own directory (`crates/` for Rust) when it appears.
+Apps import packages as TypeScript source, so packages have no build step.
 
 ## Hosting
 
@@ -38,23 +43,27 @@ language gets its own directory (`crates/` for Rust) when it appears.
 | Clock   | the same command starts it                   | `pnpm --filter @geliospace/clock deploy:worker`                    | use one of the other two  |
 | Bot     | `docker compose --profile bot up -d --build` | `pnpm --filter @geliospace/bot deploy:worker`                      | use one of the other two  |
 
-Our server builds nothing: GitHub makes the images and the server takes them by itself, see
-[deploy/README.md](deploy/README.md). Nothing is deployed yet, and Vercel is the one host we have not
-tried a build on.
+Our server builds nothing: GitHub makes the images and the server takes them by itself. How to set it
+up is in [deploy/README.md](deploy/README.md). Nothing is deployed yet, and Vercel is the one host we
+have not tried a build on.
 
-On Workers all three share one D1 database. In `apps/clock`:
+On Workers the three apps share one D1 database. Make it first, in `apps/clock`:
 
 ```sh
-pnpm wrangler d1 create geliospace   # put the database_id it prints into wrangler.jsonc of all three apps
-pnpm migrate:worker                  # again after every new migration, before deploying any app
-pnpm deploy:worker                   # only for the temperature: needs the secrets HASS_HOST and HASS_TOKEN
+pnpm wrangler d1 create geliospace   # put the database_id it prints into wrangler.jsonc of all apps
+pnpm migrate:worker                  # again after every new migration, before deploying
 ```
 
-The bot needs three secrets, `BOT_TOKEN`, `WEBHOOK_SECRET` and `SUPERADMIN_IDS` (`wrangler secret put`).
-In `apps/bot`: `pnpm deploy:worker`, then `pnpm webhook:set`.
+Then deploy the apps. Each takes its secrets with `pnpm wrangler secret put <NAME>` in its folder:
 
-On our own server the database is a SQLite file in the `database` volume. The clock migrates it when it starts,
-and the bot waits for that.
+- website: no secrets, the commands are in the table above.
+- clock: `HASS_HOST` and `HASS_TOKEN`, then `pnpm deploy:worker`. Only needed for the temperature.
+- bot: `BOT_TOKEN`, `WEBHOOK_SECRET` and `SUPERADMIN_IDS`, then `pnpm deploy:worker`. Then
+  `pnpm webhook:set` points Telegram at it; it reads `BOT_TOKEN`, `WEBHOOK_URL` and `WEBHOOK_SECRET`
+  from `apps/bot/.env`.
+
+On our own server the database is a SQLite file in the `database` volume. The clock migrates it when it
+starts, and the bot waits for that.
 
 To keep every host working:
 
@@ -78,8 +87,6 @@ the website only reads.
 - On our own server the clock copies the database once a day (`packages/database/src/backup.ts`); D1 has its
   own Time Travel.
 - The website has to work without the database: the clock may not have run yet, and Vercel has none.
-- When developing, the file is `geliospace.db` at the root: give it to the website with
-  `DATABASE_PATH=../../geliospace.db` in `apps/web/.env.local`. Start the clock before the bot.
 - Drizzle is pinned to a release candidate of 1.0, the first version with a driver for Node's own SQLite.
 
 ## The temperature
