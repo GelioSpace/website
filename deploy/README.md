@@ -39,10 +39,14 @@ Any Linux with Docker and its compose plugin. Everything as root.
    */2 * * * * root flock -n /run/geliospace.lock /srv/geliospace/update.sh 2>&1 | logger -t geliospace
    ```
 
-   On NixOS (geliofront is one), copy [geliospace.nix](geliospace.nix) into `modules/` of
-   GelioSpace/infra instead, import it in the node's `configuration.nix` and deploy as usual.
+   On NixOS (geliofront is one) skip cron: copy [geliospace.nix](geliospace.nix) into `modules/` of
+   GelioSpace/infra, import it in the node's `configuration.nix` and deploy as usual. It runs the same
+   `update.sh` every two minutes as a systemd timer.
 
-5. Point the web server at `127.0.0.1:3000`. For Caddy use [Caddyfile](Caddyfile) with the right domain.
+5. Point the web server at `127.0.0.1:3000`. For Caddy add [Caddyfile](Caddyfile) with the right domain
+   to the server's Caddyfile. On geliofront that is `/var/lib/caddy/Caddyfile`, applied with
+   `systemctl reload caddy`; on a NixOS with Caddy configured in Nix, put it into
+   `services.caddy.extraConfig`.
 
 The website is up now. The temperature and the bot are optional, see below.
 
