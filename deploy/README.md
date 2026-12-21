@@ -147,11 +147,13 @@ docker compose -f /srv/geliospace/compose.yaml stop &&
 
 ## Day to day, without the server
 
-- **Update:** push to `main`. If a check fails, nothing goes live. Every Monday a fresh build goes out by
-  itself, to pick up security fixes in Node and Debian.
-- **What is running:** `/version` on the website shows the commit. After the launch set the repository
-  variable `SITE_URL` to `https://gelio.space`, and the `release` job turns red if the server has not
-  taken the release within ten minutes.
+- **Update:** push to `main`. If a check fails, nothing goes live. Only the apps whose files changed are
+  restarted; a change to the README restarts nothing. Every Monday all images are built afresh and go
+  out by themselves, to pick up security fixes in Node and Debian.
+- **What is running:** `/version` on the website shows the commit its image was built from: an older
+  one if the website has not changed since. After the launch set the repository variable `SITE_URL` to
+  `https://gelio.space`, and the `release` job turns red if the server has not taken the release within
+  ten minutes.
 - **Roll back:** Actions, `release`, Run workflow, with the full hash of an earlier commit. The next push to
   `main` goes live as usual, so revert the bad change first. The database is not rolled back, so a
   migration must keep the previous release working.

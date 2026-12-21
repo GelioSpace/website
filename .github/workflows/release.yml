@@ -41,7 +41,7 @@ jobs:
           echo "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           images=$(RELEASE=$COMMIT docker compose --profile '*' config --images)
           for image in $images; do docker buildx imagetools inspect "$image" > /dev/null; done
-          for image in $images; do docker buildx imagetools create --tag "${image%:*}:live" "$image"; done
+          for image in $images; do docker buildx imagetools create --prefer-index=false --tag "${image%:*}:live" "$image"; done
 
       # A red job here means the server did not take the release. The repository variable SITE_URL
       # (https://...) turns this on once the website is up.
@@ -49,11 +49,17 @@ jobs:
         if: vars.SITE_URL != ''
         env:
           SITE_URL: ${{ vars.SITE_URL }}
+        # An unchanged website keeps its image, which names the commit it was built from.
         run: |
+          image=ghcr.io/geliospace/web:$COMMIT
+          docker pull --quiet "$image" > /dev/null
+          built=$(docker inspect --format '{{ index .Config.Labels "org.opencontainers.image.revision" }}' "$image")
+          # Images from before 2026-12-21 have no such label; each of them was built from its own commit.
+          if [ -z "$built" ]; then built=$COMMIT; fi
           for _ in $(seq 60); do
             running=$(curl --silent --fail --max-time 5 "$SITE_URL/version" || true)
-            if [ "$running" = "$COMMIT" ]; then echo "running $running"; exit 0; fi
+            if [ "$running" = "$built" ]; then echo "running $running"; exit 0; fi
             sleep 10
           done
-          echo "::error::the website still runs '$running'"
+          echo "::error::the website runs '$running', not '$built'"
           exit 1

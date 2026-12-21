@@ -8,7 +8,8 @@ x-logging: &logging { driver: json-file, options: { max-size: 10m, max-file: '3'
 services:
   web:
     image: ghcr.io/geliospace/web:${RELEASE:-live}
-    build: { context: ., target: web, args: { COMMIT: '${RELEASE:-unknown}' } }
+    build:
+      { context: ., target: web, args: { APP: '@geliospace/web', COMMIT: '${RELEASE:-unknown}' } }
     restart: unless-stopped
     logging: *logging
     init: true
@@ -35,7 +36,12 @@ services:
   # Settings in keeper.env and secrets/keeper (apps/keeper/.env when developing), all of them optional.
   keeper:
     image: ghcr.io/geliospace/keeper:${RELEASE:-live}
-    build: { context: ., target: keeper }
+    build:
+      {
+        context: .,
+        target: keeper,
+        args: { APP: '@geliospace/keeper', COMMIT: '${RELEASE:-unknown}' },
+      }
     restart: unless-stopped
     logging: *logging
     init: true
@@ -54,7 +60,8 @@ services:
   bot:
     profiles: [bot]
     image: ghcr.io/geliospace/bot:${RELEASE:-live}
-    build: { context: ., target: bot }
+    build:
+      { context: ., target: bot, args: { APP: '@geliospace/bot', COMMIT: '${RELEASE:-unknown}' } }
     restart: unless-stopped
     logging: *logging
     init: true

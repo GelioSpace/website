@@ -20,7 +20,9 @@ and the bot too:
    `pnpm --filter @geliospace/bot dev`.
 
 CI runs `pnpm check`, then builds the Workers bundles and the containers and tests the running site. A
-push to `main` that passes goes live.
+push to `main` that passes goes live. Only apps whose files changed get a new image
+(`.github/images.sh`): each image is built from its app cut out with `turbo prune`, and an image made
+from the same files is taken from the registry as it is, so the server leaves that app running.
 
 ## Layout
 
@@ -29,6 +31,8 @@ push to `main` that passes goes live.
 - `apps/keeper`: owns the database (migrations, daily copies) and brings in what the hangar's devices say.
   Each device has its own directory in `src/vendor`; nothing else knows their names
 - `packages/service`: settings and error reports, for the apps that run without stopping
+- `packages/typescript-config`: the TypeScript settings every package extends. A package, not a root file,
+  so that `turbo prune` takes it along into the images
 - `packages/database`: the database shared by the apps
 - `packages/space`: facts that are the same in every language: coordinates, hours, links
 - `packages/i18n`: the list of languages, language matching, wording shared by the apps

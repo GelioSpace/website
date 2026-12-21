@@ -17,12 +17,13 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@geliospace/typescript-config": "workspace:*",
     "@next/eslint-plugin-next": "^16.5.3",
     "@types/node": "catalog:",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.3",
-    "turbo": "^2.11.17",
+    "turbo": "2.11.17",
     "typescript": "catalog:",
     "typescript-eslint": "^8.76.0"
   }

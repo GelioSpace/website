@@ -11,6 +11,7 @@
     "@formatjs/intl-localematcher": "^0.8.0"
   },
   "devDependencies": {
+    "@geliospace/typescript-config": "workspace:*",
     "typescript": "catalog:",
     "vitest": "catalog:"
   }
