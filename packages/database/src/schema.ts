@@ -63,13 +63,13 @@ export const board = sqliteTable(
 
 export type Place = (typeof temperature.$inferSelect)['place'];
 
-/** The latest reading of each sensor, copied by the bot from Home Assistant. */
+/** The latest reading of each sensor, copied by the clock from Home Assistant. */
 export const temperature = sqliteTable(
   'temperature',
   {
     place: text({ enum: ['office', 'downstairs'] }).primaryKey(),
     celsius: real().notNull(),
-    /** When the sensor last spoke, not when the bot asked. Unix time in milliseconds. */
+    /** When the sensor last spoke, not when the clock asked. Unix time in milliseconds. */
     measuredAt: integer('measured_at').notNull(),
   },
   (table) => [check('temperature_place', sql`${table.place} in ('office', 'downstairs')`)],

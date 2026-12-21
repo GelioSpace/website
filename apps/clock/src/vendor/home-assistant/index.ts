@@ -1,4 +1,7 @@
+import type { Place } from '@geliospace/database/schema';
 import * as z from 'zod';
+
+import type { Reading, Thermometer } from '../../temperature/sync.ts';
 
 export interface HomeAssistant {
   host: string;
@@ -6,13 +9,13 @@ export interface HomeAssistant {
   token: string;
 }
 
-export interface Reading {
-  celsius: number;
-  /** Unix time in milliseconds. */
-  measuredAt: number;
-}
+/** The names are misleading: "office_temp" hangs in the toilet, which is as cold as the workshop. */
+const sensors: Record<Place, string> = {
+  office: 'sensor.office_thermal_temperature',
+  downstairs: 'sensor.office_temp_temperature',
+};
 
-/** Nothing when the bot is run without Home Assistant. Half of the settings is a mistake. */
+/** Nothing when the clock is run without Home Assistant. Half of the settings is a mistake. */
 export function parseHomeAssistant(env: {
   HASS_HOST?: string | undefined;
   HASS_TOKEN?: string | undefined;
@@ -24,8 +27,11 @@ export function parseHomeAssistant(env: {
   return { host, token };
 }
 
-/** Nothing when the sensor itself is silent, say with a dead battery. */
-export async function readTemperature(
+export function homeAssistantThermometer(home: HomeAssistant): Thermometer {
+  return (place) => readState(home, sensors[place]);
+}
+
+async function readState(
   { host, token }: HomeAssistant,
   sensor: string,
 ): Promise<Reading | undefined> {

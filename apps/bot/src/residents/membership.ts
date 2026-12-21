@@ -1,9 +1,9 @@
+import { report } from '@geliospace/service/report';
 import { GrammyError, InlineKeyboard, type Api } from 'grammy';
 
 import type { Board } from '../board/board.ts';
 import { translator, type Translator } from '../messages.ts';
 import type { Person, PresenceStore } from '../presence/store.ts';
-import { report } from '../report.ts';
 import { isInChat, tell } from '../telegram.ts';
 import type { Residents } from './store.ts';
 

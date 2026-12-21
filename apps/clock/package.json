@@ -1,0 +1,26 @@
+{
+  "name": "@geliospace/clock",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file=.env --watch src/main.ts",
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node24 --format=esm --outfile=dist/main.js",
+    "build:worker": "wrangler deploy --dry-run --outdir dist/worker",
+    "deploy:worker": "wrangler deploy",
+    "migrate:worker": "wrangler d1 migrations apply geliospace --remote",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@geliospace/database": "workspace:*",
+    "@geliospace/service": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "esbuild": "^0.28.2",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

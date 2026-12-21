@@ -83,7 +83,7 @@ const space = await get('/spaceapi.json');
 assert.equal(space.headers.get('access-control-allow-origin'), '*');
 assert.match(await space.text(), /"api_compatibility":\["15"\]/);
 
-// Without the bot's database there is nothing to say. With it, only this much may come out.
+// Without the database there is nothing to say. With it, only this much may come out.
 const now = await get('/now.json');
 assert.ok(now.status === 200 || now.status === 204, `/now.json: ${now.status}`);
 if (now.status === 200) {

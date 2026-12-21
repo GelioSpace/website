@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { inspect } from 'node:util';
@@ -9,16 +9,20 @@ import { expect, it, onTestFinished } from 'vitest';
 
 import { migrations } from './testing.ts';
 import * as schema from './schema.ts';
-import { sqliteDatabase } from './sqlite.ts';
+import { currentSqliteDatabase, sqliteDatabase } from './sqlite.ts';
 
 const tables: SQLiteTable[] = Object.values(schema).filter((value) => is(value, Table));
 
-it('keeps marks across a restart and does not migrate twice', async () => {
-  const directory = mkdtempSync(join(tmpdir(), 'bot-'));
+function temporaryDirectory(): string {
+  const directory = mkdtempSync(join(tmpdir(), 'database-'));
   onTestFinished(() => {
     rmSync(directory, { recursive: true });
   });
-  const path = join(directory, 'bot.db');
+  return directory;
+}
+
+it('keeps marks across a restart and does not migrate twice', async () => {
+  const path = join(temporaryDirectory(), 'bot.db');
   const mark = {
     id: 5_000_000_000,
     name: 'Аня',
@@ -73,4 +77,27 @@ it('does not put names and links into errors, which end up in the log', async ()
   const error: unknown = await add().catch((failure: unknown) => failure);
   expect(inspect(error)).toContain('UNIQUE constraint failed');
   expect(inspect(error)).not.toMatch(/Аня|t\.me/);
+});
+
+it('lets an app that does not migrate wait for the clock to make the file', async () => {
+  const path = join(temporaryDirectory(), 'shared.db');
+  const opening = currentSqliteDatabase(path, migrations, { pause: 5 });
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  sqliteDatabase(path, migrations);
+  const database = await opening;
+  expect(await database.select().from(schema.presence)).toEqual([]);
+});
+
+it('names the migrations the clock has not applied when it gives up', async () => {
+  const directory = temporaryDirectory();
+  const [first, ...rest] = readdirSync(migrations).sort();
+  if (!first || rest.length === 0) throw new Error('The test needs at least two migrations');
+  cpSync(join(migrations, first), join(directory, 'old', first), { recursive: true });
+  const path = join(directory, 'shared.db');
+  sqliteDatabase(path, join(directory, 'old'));
+  const failure: unknown = await currentSqliteDatabase(path, migrations, { patience: 0 }).catch(
+    (error: unknown) => error,
+  );
+  expect(String(failure)).toContain(rest.join(', '));
+  expect(String(failure)).not.toContain(first);
 });

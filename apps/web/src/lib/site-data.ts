@@ -10,7 +10,7 @@ declare global {
   }
 }
 
-/** What is going on in the hangar. Nothing where the site runs without the bot and its database. */
+/** What is going on in the hangar. Nothing where the site runs without the database. */
 export async function readNow(): Promise<Now | undefined> {
   const data = await openSiteData();
   if (!data) return undefined;
@@ -28,7 +28,7 @@ let fromFile: SiteData | undefined;
 async function openSiteData(): Promise<SiteData | undefined> {
   const path = process.env['DATABASE_PATH'];
   if (path) {
-    // The bot makes the file when it first starts.
+    // The clock makes the file when it first starts.
     if (!fromFile && existsSync(path)) {
       const { sqliteSiteData } = await import('@geliospace/database/site/sqlite');
       fromFile = sqliteSiteData(path);

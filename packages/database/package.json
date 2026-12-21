@@ -8,6 +8,7 @@
     "./d1": "./src/d1.ts",
     "./schema": "./src/schema.ts",
     "./sqlite": "./src/sqlite.ts",
+    "./testing": "./src/testing.ts",
     "./site/d1": "./src/site/d1.ts",
     "./site/sqlite": "./src/site/sqlite.ts"
   },

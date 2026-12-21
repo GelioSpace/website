@@ -20,7 +20,10 @@ development: starting it locally removes the webhook of the bot whose token it i
 
 - `apps/web`: Next.js, next-intl, Tailwind, shadcn (Base UI)
 - `apps/bot`: grammY. `bot.ts` is the bot, `polling.ts` and `worker.ts` are two ways to run it
-- `packages/database`: the database shared by the bot and the website
+- `apps/clock`: owns the database (migrations, daily copies) and brings in what the hangar's devices say.
+  Each device has its own directory in `src/vendor`; nothing else knows their names
+- `packages/service`: settings and error reports, for the apps that run without stopping
+- `packages/database`: the database shared by the apps
 - `packages/space`: facts that are the same in every language: coordinates, hours, links
 - `packages/i18n`: the list of languages, language matching, wording shared by the apps
 
@@ -32,25 +35,26 @@ language gets its own directory (`crates/` for Rust) when it appears.
 |         | Own server                                   | Cloudflare Workers                                                 | Vercel                    |
 | ------- | -------------------------------------------- | ------------------------------------------------------------------ | ------------------------- |
 | Website | `docker compose up -d --build`               | `pnpm --filter @geliospace/web build:worker`, then `deploy:worker` | root directory `apps/web` |
+| Clock   | the same command starts it                   | `pnpm --filter @geliospace/clock deploy:worker`                    | use one of the other two  |
 | Bot     | `docker compose --profile bot up -d --build` | `pnpm --filter @geliospace/bot deploy:worker`                      | use one of the other two  |
 
 Our server builds nothing: GitHub makes the images and the server takes them by itself, see
 [deploy/README.md](deploy/README.md). Nothing is deployed yet, and Vercel is the one host we have not
 tried a build on.
 
-On Workers the bot needs three secrets, `BOT_TOKEN`, `WEBHOOK_SECRET` and `SUPERADMIN_IDS`
-(`wrangler secret put`), and a database. In `apps/bot`:
+On Workers all three share one D1 database. In `apps/clock`:
 
 ```sh
-pnpm wrangler d1 create geliospace   # put the database_id it prints into wrangler.jsonc of both apps
-pnpm migrate:worker                  # again after every new migration, before deploying either app
-pnpm deploy:worker
-pnpm webhook:set
+pnpm wrangler d1 create geliospace   # put the database_id it prints into wrangler.jsonc of all three apps
+pnpm migrate:worker                  # again after every new migration, before deploying any app
+pnpm deploy:worker                   # only for the temperature: needs the secrets HASS_HOST and HASS_TOKEN
 ```
 
-For the temperature on the website add the secrets `HASS_HOST` and `HASS_TOKEN`, see below.
+The bot needs three secrets, `BOT_TOKEN`, `WEBHOOK_SECRET` and `SUPERADMIN_IDS` (`wrangler secret put`).
+In `apps/bot`: `pnpm deploy:worker`, then `pnpm webhook:set`.
 
-On our own server it is a SQLite file in the `database` volume, and the bot migrates it when it starts.
+On our own server it is a SQLite file in the `database` volume. The clock migrates it when it starts,
+and the bot waits for that.
 
 To keep every host working:
 
@@ -62,7 +66,8 @@ To keep every host working:
 
 ## The database
 
-The bot owns it and writes; the website only reads.
+The clock owns it: it alone migrates and copies it. The clock and the bot write, each into its own tables;
+the website only reads.
 
 - The tables are described in `packages/database/src/schema.ts` (Drizzle), and the types come from there.
 - After a change run `pnpm migration --name what_changed` in `packages/database` and add `STRICT` to every
@@ -70,26 +75,27 @@ The bot owns it and writes; the website only reads.
   promise a number. A test compares the migrations with the schema and catches both mistakes.
 - The website gets only what `packages/database/src/site` gives out, because the tables hold names and invite
   links. The linter keeps it from importing anything else.
-- On our own server the bot copies the database once a day (`packages/database/src/backup.ts`); D1 has its
+- On our own server the clock copies the database once a day (`packages/database/src/backup.ts`); D1 has its
   own Time Travel.
-- The website has to work without the database: the bot may not have run yet, and Vercel has none.
-- To see the bot's data on the development site, put `DATABASE_PATH=../bot/geliospace.db` into
-  `apps/web/.env.local`.
+- The website has to work without the database: the clock may not have run yet, and Vercel has none.
+- When developing, the file is `geliospace.db` at the root: give it to the website with
+  `DATABASE_PATH=../../geliospace.db` in `apps/web/.env.local`. Start the clock before the bot.
 - Drizzle is pinned to a release candidate of 1.0, the first version with a driver for Node's own SQLite.
 
 ## The temperature
 
-Every minute the bot copies two readings from the hangar's Home Assistant into the database, and the website
-reads them there. A sensor silent for an hour is not shown.
+Every minute the clock copies two readings from the hangar's Home Assistant into the database, and the
+website reads them there. A sensor silent for an hour is not shown.
 
 The first screen asks `/now.json` whether the hangar is open and how warm it is (`components/home/now.tsx`).
 The pages themselves are prerendered, so without an answer they keep the advice that is true on any day.
 
-- The sensors are listed in `apps/bot/src/temperature/sync.ts`.
+- The sensors are listed in `apps/clock/src/vendor/home-assistant`. The rest of the clock knows only places
+  and readings, so another source replaces it without touching anything else.
 - `HASS_TOKEN` is a long-lived token of the Home Assistant user `website`, who is in the group
   `system-read-only`. The interface does not show that group, so check after editing the user there that the
   token still cannot switch anything. It can read everything, cameras and people included, so it stays
-  with the bot and never goes to the website.
+  with the clock and never goes to the website.
 
 ## Without a browser
 

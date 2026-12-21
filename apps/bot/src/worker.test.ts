@@ -69,6 +69,6 @@ it.each(['1,', 'kai', '-5', '1;2'])('refuses to guess who the superadmins are: %
 it('looks at the board on schedule', async () => {
   const worker = await loadWorker();
   await expect(worker.scheduled(undefined, env)).rejects.toMatchObject({
-    errors: [{ cause: { message: expect.stringContaining('needs no database') as string } }],
+    cause: { message: expect.stringContaining('needs no database') as string },
   });
 });

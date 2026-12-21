@@ -7,6 +7,8 @@
 **/.env
 **/.env.*
 bot.env
+clock.env
+secrets/
 deploy
 **/.dev.vars
 .git
