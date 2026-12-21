@@ -23,6 +23,11 @@ Any Linux with Docker and its compose plugin. Everything as root.
    docker login ghcr.io --username <github name>   # asks for the token
    ```
 
+   Sadly, a personal token is the only key GitHub's registry takes for now: there is no read-only key
+   for an organisation. To keep the server from depending on one person, the token can come from a
+   separate GitHub account made for the server, with read access to this repository only. Make the
+   token without an expiry date, or the server quietly stops updating when it runs out.
+
 3. Start it and check:
 
    ```sh
