@@ -9,6 +9,7 @@
 bot.env
 keeper.env
 secrets/
+data/
 deploy
 **/.dev.vars
 .git

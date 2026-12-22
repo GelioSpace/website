@@ -20,7 +20,7 @@ services:
     # Loopback only. A reverse proxy on the host faces the internet.
     ports: ['127.0.0.1:${WEB_PORT:-3000}:3000']
     environment: { DATABASE_PATH: /data/geliospace.db }
-    volumes: ['database:/data:ro']
+    volumes: ['./data:/data:ro']
     healthcheck:
       test:
         - CMD
@@ -54,7 +54,7 @@ services:
       - { path: keeper.env, required: false }
     environment: { DATABASE_PATH: /data/geliospace.db, HASS_TOKEN_FILE: /run/secrets/hass_token }
     # Docker makes an empty folder if there is none. Files, not variables: see readSecret.
-    volumes: ['database:/data', './secrets/keeper:/run/secrets:ro']
+    volumes: ['./data:/data', './secrets/keeper:/run/secrets:ro']
 
   # Needs a token in secrets/bot (apps/bot/.env when developing). Off until COMPOSE_PROFILES=bot.
   bot:
@@ -73,9 +73,6 @@ services:
       - { path: apps/bot/.env, required: false }
       - { path: bot.env, required: false }
     environment: { DATABASE_PATH: /data/geliospace.db, BOT_TOKEN_FILE: /run/secrets/bot_token }
-    volumes: ['database:/data', './secrets/bot:/run/secrets:ro']
+    volumes: ['./data:/data', './secrets/bot:/run/secrets:ro']
     # Not required: the bot waits for the migrations by itself. This only starts the keeper first.
     depends_on: [keeper]
-
-volumes:
-  database:

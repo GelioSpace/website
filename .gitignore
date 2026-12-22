@@ -13,6 +13,7 @@ next-env.d.ts
 bot.env
 keeper.env
 secrets/
+/data/
 .dev.vars
 playground/
 *.db

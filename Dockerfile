@@ -28,7 +28,7 @@ LABEL org.opencontainers.image.source=https://github.com/GelioSpace/website \
   org.opencontainers.image.vendor=Geliospace
 WORKDIR /app
 ENV NODE_ENV=production
-# An empty volume takes its owner from the first image that mounts it.
+# Named volumes can inherit this ownership; bind mounts need their host directory prepared separately.
 COPY --from=build --chown=65532:65532 /data /data
 
 FROM runtime AS web
