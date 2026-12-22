@@ -1,0 +1,25 @@
+# Version updates as weekly pull requests. Security updates and alerts are switched on in the
+# repository settings, not here.
+#
+# The base images in the Dockerfile are not listed: they follow a major version by tag, and the weekly
+# CI run builds every image afresh to pick up their fixes.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    # Longer than pnpm's minimumReleaseAge, so pnpm accepts what Dependabot proposes.
+    cooldown: { default-days: 7 }
+    groups:
+      # One pull request for everything that should not break; each major version on its own.
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday }
+    cooldown: { default-days: 7 }
+    groups:
+      actions:
+        patterns: ['*']
