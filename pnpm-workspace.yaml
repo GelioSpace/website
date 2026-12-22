@@ -4,7 +4,7 @@ packages:
 
 catalog:
   '@cloudflare/workers-types': ^5.20261217.1
-  '@types/node': ^24.0.0
+  '@types/node': ^26.6.12
   # The first version with a driver for Node's own SQLite. Pinned until 1.0 is out.
   drizzle-kit: 1.0.0-rc.6
   drizzle-orm: 1.0.0-rc.6
