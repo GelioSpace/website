@@ -15,11 +15,7 @@ What runs:
 Any Linux with Docker and its compose plugin. Everything as root.
 
 1. Put [compose.yaml](../compose.yaml) and [update.sh](update.sh) into `/srv/geliospace`. Nothing else
-   from the repository is needed. Create the data directory for the container user:
-
-   ```sh
-   install -d -o 65532 -g 65532 -m 0750 /srv/geliospace/data
-   ```
+   from the repository is needed. The keeper makes the folder `data` there by itself.
 
 2. Log in to GitHub's image registry. While the images are private, this needs a GitHub token (classic)
    with only the `read:packages` right, from somebody who can read this repository:
@@ -197,9 +193,8 @@ Add a stage to the `Dockerfile` and a service with `image: ghcr.io/geliospace/<n
 
 ## Without GitHub
 
-In a clone of the repository this builds and starts the same thing. The first line is only for Linux:
+In a clone of the repository this builds and starts the same thing:
 
 ```sh
-mkdir -p data && sudo chown 65532:65532 data
 docker compose up -d --build
 ```

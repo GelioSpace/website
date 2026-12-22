@@ -57,9 +57,6 @@ The same code also runs on Cloudflare Workers, and the website on Vercel:
 | Keeper  | the same command starts it                   | `pnpm --filter @geliospace/keeper deploy:worker`                   | use one of the other two  |
 | Bot     | `docker compose --profile bot up -d --build` | `pnpm --filter @geliospace/bot deploy:worker`                      | use one of the other two  |
 
-On Linux, make the database folder before the first `docker compose up`, or the keeper cannot write to
-it: `mkdir -p data && sudo chown 65532:65532 data`. Docker Desktop on a Mac does not need this.
-
 On Workers the apps share one D1 database: create it first, as
 [apps/keeper](apps/keeper/README.md#on-cloudflare-workers) says. Nothing runs on Workers yet, and Vercel
 is the one host we have not tried a build on.
