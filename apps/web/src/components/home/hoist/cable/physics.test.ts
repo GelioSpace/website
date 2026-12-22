@@ -81,7 +81,12 @@ describe('Cable', () => {
       expect(length(cable)).toBeLessThan(whole * 1.1);
     }
     expect(cable.isStill).toBe(false);
-    cable.advance(farthest, 20);
+    // It stops swinging in about 2.5 s. Simulating past that only made the test slow on CI.
+    let waited = 0;
+    while (!cable.isStill && waited < 5) {
+      cable.advance(farthest, 0.25);
+      waited += 0.25;
+    }
     expect(cable.isStill).toBe(true);
   });
 });
