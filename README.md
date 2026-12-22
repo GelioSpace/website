@@ -2,6 +2,15 @@
 
 Website and Telegram bot of [Geliospace](https://gelio.space), a hangar workshop on the outskirts of Yerevan.
 
+The code is licensed under the [GNU Affero General Public License, version 3 only](LICENSE). That license
+does not cover:
+
+- the photos and other pictures in `apps/web/src/images`, the logo (also in `apps/web/src/app`,
+  `apps/web/src/components/logo.tsx` and `apps/web/src/terminal/logo.ts`) and the texts of the website in
+  `apps/web/messages`: all rights reserved;
+- the map data in `apps/web/src/components/home/directions/map/data.json`: © OpenStreetMap contributors,
+  under the [ODbL](https://www.openstreetmap.org/copyright).
+
 You need Node 24 and pnpm (`corepack enable` picks the right version of pnpm).
 
 ```sh
@@ -51,6 +60,9 @@ Our server builds nothing: GitHub makes the images and the server takes them by 
 up is in [deploy/README.md](deploy/README.md). Nothing is deployed yet, and Vercel is the one host we
 have not tried a build on.
 
+On Linux, make the folder for the database before the first `docker compose up`, or the keeper cannot
+write to it: `mkdir -p data && sudo chown 65532:65532 data`. Docker Desktop on a Mac does not need this.
+
 On Workers the three apps share one D1 database. Make it first, in `apps/keeper`:
 
 ```sh
@@ -66,8 +78,8 @@ Then deploy the apps. Each takes its secrets with `pnpm wrangler secret put <NAM
   `pnpm webhook:set` points Telegram at it; it reads `BOT_TOKEN`, `WEBHOOK_URL` and `WEBHOOK_SECRET`
   from `apps/bot/.env`.
 
-On our own server the database is a SQLite file in the `database` volume. The keeper migrates it when it
-starts, and the bot waits for that.
+On our own server the database is a SQLite file in the `data` directory beside `compose.yaml`. The
+keeper migrates it when it starts, and the bot waits for that.
 
 To keep every host working:
 

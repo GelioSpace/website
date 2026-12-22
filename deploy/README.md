@@ -15,7 +15,12 @@ What runs:
 Any Linux with Docker and its compose plugin. Everything as root.
 
 1. Put [compose.yaml](../compose.yaml) and [update.sh](update.sh) into `/srv/geliospace`. Nothing else
-   from the repository is needed.
+   from the repository is needed. Create the data directory for the container user:
+
+   ```sh
+   install -d -o 65532 -g 65532 -m 0750 /srv/geliospace/data
+   ```
+
 2. Log in to GitHub's image registry. While the images are private, this needs a GitHub token (classic)
    with only the `read:packages` right, from somebody who can read this repository:
 
@@ -126,24 +131,30 @@ bot's token there.
 
 ## The database
 
-It lives in the Docker volume `geliospace_database`, which is the folder
-`/var/lib/docker/volumes/geliospace_database/_data`. Once a day the keeper puts a copy into `backups` there
-and keeps the last seven, plus one made before the last change of the tables. The copies leave out who was
-in the hangar, on purpose.
+It lives in `/srv/geliospace/data`. Once a day the keeper puts a copy into `backups` there and keeps the
+last seven, plus one made before the last change of the tables. The copies leave out who was in the
+hangar, on purpose.
+
+### Backups and restore
 
 **The copies have to leave the server too**, or a dead disk takes them along. Include `backups` in the
 server's backups. On Hetzner Cloud turning on Backups is enough, unless Docker lives on a separate Volume.
 Back up the copies, not `geliospace.db`: a file copied while it is written to may be broken.
 
-To restore a copy, pick a date in `backups` and run this as one command, or the timer will restart the
-stopped apps halfway:
+To restore a copy, first disable the cron entry or stop `geliospace.timer` and wait for any update to
+finish. Pick a date in `backups` and stop all services before replacing the database:
 
 ```sh
-cd /var/lib/docker/volumes/geliospace_database/_data && ls backups
-docker compose -f /srv/geliospace/compose.yaml stop &&
-  rm -f geliospace.db-journal && cp backups/2026-12-20.db geliospace.db &&
-  chown 65532:65532 geliospace.db && /srv/geliospace/update.sh
+cd /srv/geliospace &&
+ls data/backups &&
+docker compose --profile '*' stop &&
+rm -f data/geliospace.db-journal data/geliospace.db-wal data/geliospace.db-shm &&
+cp data/backups/2026-12-20.db data/geliospace.db &&
+chown 65532:65532 data/geliospace.db &&
+./update.sh
 ```
+
+Check the services and database before re-enabling the timer.
 
 ## Day to day, without the server
 
@@ -181,4 +192,9 @@ Add a stage to the `Dockerfile` and a service with `image: ghcr.io/geliospace/<n
 
 ## Without GitHub
 
-`docker compose up -d --build` in a clone of the repository builds and starts the same thing.
+In a clone of the repository this builds and starts the same thing. The first line is only for Linux:
+
+```sh
+mkdir -p data && sudo chown 65532:65532 data
+docker compose up -d --build
+```

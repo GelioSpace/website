@@ -22,6 +22,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -47,6 +49,8 @@ jobs:
       FRESH: ${{ github.event_name != 'push' && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version-file: .node-version
@@ -57,6 +61,7 @@ jobs:
       - run: .github/images.sh prepare
         env:
           PLAN: ${{ runner.temp }}/images
+      - run: mkdir -p data && sudo chown 65532:65532 data
       - run: docker compose up -d --wait --wait-timeout 60 --no-build web keeper
       - run: node scripts/smoke.ts http://127.0.0.1:3000
       # Telegram turning down a made-up token proves that the bundled bot starts and reaches it.
