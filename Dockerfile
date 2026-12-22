@@ -28,7 +28,7 @@ LABEL org.opencontainers.image.source=https://github.com/GelioSpace/website \
   org.opencontainers.image.vendor=Geliospace
 WORKDIR /app
 ENV NODE_ENV=production
-# Named volumes can inherit this ownership; bind mounts need their host directory prepared separately.
+# Named volumes can inherit this ownership; for a folder of the host see the keeper in compose.yaml.
 COPY --from=build --chown=65532:65532 /data /data
 
 FROM runtime AS web

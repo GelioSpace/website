@@ -44,10 +44,23 @@ services:
       }
     restart: unless-stopped
     logging: *logging
-    init: true
+    # Docker makes a missing ./data as root. So this starts as root with three rights, gives the folder to
+    # user 65532 and becomes that user for good before the app loads. No init: it could not stop the app
+    # of another user, and the app handles the signals itself.
+    user: '0:0'
+    entrypoint:
+      - /nodejs/bin/node
+      - -e
+      - |
+        require('node:fs').chownSync('/data', 65532, 65532);
+        process.setgroups([]);
+        process.setgid(65532);
+        process.setuid(65532);
+        import('/app/apps/keeper/dist/main.js');
     mem_limit: 256m
     read_only: true
     cap_drop: [ALL]
+    cap_add: [CHOWN, SETGID, SETUID]
     security_opt: ['no-new-privileges:true']
     env_file:
       - { path: .env, required: false }
