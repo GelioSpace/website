@@ -1,0 +1,37 @@
+# The bot
+
+A Telegram bot on grammY that knows who is in the hangar. `src/bot.ts` is the bot; `src/polling.ts` and
+`src/worker.ts` are two ways to run it. Locally `pnpm --filter @geliospace/bot dev` starts it with
+polling, after the keeper has created the database.
+
+## What it does
+
+Everyone can say `/coming` or `/coming 19:00`, `/bye`, and ask `/who`. Residents also have `/here` and
+`/open`, and all of it is on buttons.
+
+- Superadmins are the Telegram ids in `SUPERADMIN_IDS`. They keep the list of residents with
+  `/residents` in private. The list lives in the database, and the residents' chat follows it.
+- To set the bot up, a superadmin makes it an administrator and writes `/board` in the public chat (right
+  to pin) and `/link` in the residents' chat (rights to invite and ban). In a chat with topics the board
+  appears in the topic where it was asked for.
+- A sticker at the door with `t.me/<bot>?start=here` checks a resident in and tells a guest whether
+  anyone is inside.
+- Being there and being open for guests are two different things. Closing for guests checks nobody out,
+  and when the last person leaves, it closes by itself.
+- Names are shown only in the residents' chat and to residents in private or in a pop-up. Everyone else
+  learns how many are coming and whether somebody is there, but not until when: the chat is public, and
+  an empty hangar is nobody's business.
+- Nobody is tracked: people check in themselves, marks expire, expired marks are deleted.
+
+## On Cloudflare Workers
+
+Create the D1 database first, as [the keeper](../keeper/README.md#on-cloudflare-workers) says. Then, in
+this folder:
+
+```sh
+pnpm wrangler secret put BOT_TOKEN        # and WEBHOOK_SECRET, SUPERADMIN_IDS
+pnpm deploy:worker
+pnpm webhook:set                          # points Telegram at the worker
+```
+
+`webhook:set` reads `BOT_TOKEN`, `WEBHOOK_URL` and `WEBHOOK_SECRET` from `.env`.

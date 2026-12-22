@@ -85,8 +85,8 @@ chown -R 65532 secrets && chmod -R go= secrets
 ./update.sh
 ```
 
-The token belongs to the Home Assistant user `website`, who may only read: see "The temperature" in the
-[main README](../README.md).
+The token belongs to the Home Assistant user `website`, who may only read: see
+[apps/keeper](../apps/keeper/README.md#the-temperature).
 
 ## The bot
 
@@ -100,7 +100,7 @@ echo COMPOSE_PROFILES=bot >> .env
 ./update.sh
 ```
 
-Then set it up in Telegram, see "Who is in the hangar" in the [main README](../README.md).
+Then set it up in Telegram, see [apps/bot](../apps/bot/README.md#what-it-does).
 
 ## All settings
 
