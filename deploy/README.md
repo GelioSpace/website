@@ -123,6 +123,11 @@ After a change:
 - in a secret file only: `docker compose restart keeper` (or `bot`) in `/srv/geliospace`. The apps read
   secrets only when they start.
 
+`HASS_HOST`, `HASS_TOKEN`, `SUPERADMIN_IDS` and `BOT_TOKEN` may also all go into `.env`, which is handy with
+Dockge. `keeper.env` and `bot.env` win over it. But then the keeper and the bot both see everything in
+`.env`, and it shows in `docker inspect`, so separate files are safer for the secrets. Give each secret in
+one place only, or the app will not start, and keep the file to yourself: `chmod 600 .env`.
+
 Everything is in files on purpose. The timer starts the apps with what is in these files, so a variable
 typed into the shell would be lost on its next run.
 

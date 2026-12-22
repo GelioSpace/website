@@ -33,7 +33,7 @@ services:
       start_interval: 1s
 
   # Owns the database: migrates it, copies it daily, and writes what Home Assistant says into it.
-  # Settings in keeper.env and secrets/keeper (apps/keeper/.env when developing), all of them optional.
+  # Settings in .env or keeper.env, and secrets/keeper (apps/keeper/.env when developing), all of them optional.
   keeper:
     image: ghcr.io/geliospace/keeper:${RELEASE:-live}
     build:
@@ -50,6 +50,7 @@ services:
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
     env_file:
+      - { path: .env, required: false }
       - { path: apps/keeper/.env, required: false }
       - { path: keeper.env, required: false }
     environment: { DATABASE_PATH: /data/geliospace.db, HASS_TOKEN_FILE: /run/secrets/hass_token }
@@ -70,6 +71,7 @@ services:
     cap_drop: [ALL]
     security_opt: ['no-new-privileges:true']
     env_file:
+      - { path: .env, required: false }
       - { path: apps/bot/.env, required: false }
       - { path: bot.env, required: false }
     environment: { DATABASE_PATH: /data/geliospace.db, BOT_TOKEN_FILE: /run/secrets/bot_token }
