@@ -41,3 +41,36 @@ function minutesOfDay(text: string): number | undefined {
   const match = /^([01]?\d|2[0-3])[:.]([0-5]\d)$/.exec(text.trim());
   return match === null ? undefined : Number(match[1]) * 60 + Number(match[2]);
 }
+
+const calendar = new Intl.DateTimeFormat('en-CA', {
+  timeZone,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  weekday: 'short',
+});
+
+/** The date in Yerevan, as 2026-12-20, and whether it is a Sunday there. */
+export function dayOf(now: number): { date: string; sunday: boolean } {
+  const parts = Object.fromEntries(
+    calendar.formatToParts(now).map(({ type, value }) => [type, value]),
+  );
+  const { year, month, day: dayOfMonth, weekday } = parts;
+  if (
+    year === undefined ||
+    month === undefined ||
+    dayOfMonth === undefined ||
+    weekday === undefined
+  ) {
+    throw new Error(`The calendar gave no date: ${JSON.stringify(parts)}`);
+  }
+  return { date: `${year}-${month}-${dayOfMonth}`, sunday: weekday === 'Sun' };
+}
+
+/** Whether clocks in Yerevan show at least this time, as 11:00. */
+export function isPast(time: string, now: number): boolean {
+  const wanted = minutesOfDay(time);
+  const current = minutesOfDay(formatTime(now));
+  if (wanted === undefined || current === undefined) throw new Error(`Not a time: ${time}`);
+  return current >= wanted;
+}

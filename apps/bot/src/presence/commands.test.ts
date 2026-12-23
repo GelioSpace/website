@@ -105,7 +105,9 @@ describe('buttons in private', () => {
   it('check in, let guests in, shut the door and leave, in the same message', async () => {
     await tg.say(anya, '/who');
     await tg.press(anya, 'Гостям можно');
-    expect(tg.last(anya)?.text).toBe('Открыто для гостей.\n\nВ ангаре:\nАня, примерно до 23:00');
+    expect(tg.last(anya)?.text).toBe(
+      'Открыто для гостей с 19:00 (Аня).\n\nВ ангаре:\nАня, примерно до 23:00',
+    );
     await tg.press(anya, 'Закрыть для гостей');
     expect(tg.last(anya)?.text).toBe('В ангаре:\nАня, примерно до 23:00');
     await tg.press(anya, 'Меня нет');

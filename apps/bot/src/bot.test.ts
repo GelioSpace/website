@@ -18,10 +18,10 @@ beforeEach(() => {
 
 describe('bot', () => {
   it.each([
-    ['en', 'Every Sunday, 15:00 to 22:00'],
-    ['ru', 'Каждое воскресенье с 15:00 до 22:00'],
-    ['hy', 'Ամեն կիրակի՝ 15:00–22:00'],
-    ['de', 'Every Sunday, 15:00 to 22:00'],
+    ['en', 'On Sundays, 15:00 to 22:00, somebody is usually in'],
+    ['ru', 'По воскресеньям с 15:00 до 22:00 обычно кто-то есть'],
+    ['hy', 'Կիրակի օրերին՝ 15:00–22:00, սովորաբար մարդ լինում է'],
+    ['de', 'On Sundays, 15:00 to 22:00, somebody is usually in'],
   ])('answers /when in the language of the sender (%s)', async (language, text) => {
     expect(await tg.say({ ...guest, language_code: language }, '/when')).toContain(text);
   });

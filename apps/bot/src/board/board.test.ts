@@ -268,3 +268,38 @@ describe('telling a guest when it opens', () => {
     expect(labels).not.toContain('Сообщить, когда откроют');
   });
 });
+
+describe('the Sunday reminder', () => {
+  const at = (moment: string) => vi.setSystemTime(Date.parse(`${moment}+04:00`));
+  const reminders = () => inChat().filter(({ text }) => text.startsWith('Сегодня воскресенье'));
+
+  it('goes out once on a Sunday morning, under the board', async () => {
+    at('2026-12-20T10:59:00');
+    await tg.everyMinute();
+    expect(reminders()).toHaveLength(0);
+    at('2026-12-20T11:00:00');
+    await Promise.all([tg.everyMinute(), tg.everyMinute()]);
+    at('2026-12-20T14:00:00');
+    await tg.everyMinute();
+    expect(reminders()).toHaveLength(1);
+    expect(reminders()[0]?.text).toMatch(
+      /^Сегодня воскресенье: с 15:00 до 22:00 обычно кто-то есть\./u,
+    );
+  });
+
+  it('comes again the next Sunday', async () => {
+    at('2026-12-20T11:00:00');
+    await tg.everyMinute();
+    at('2026-12-27T12:00:00');
+    await tg.everyMinute();
+    expect(reminders()).toHaveLength(2);
+  });
+
+  it('stays quiet on other days and once the open day is over', async () => {
+    at('2026-12-19T12:00:00');
+    await tg.everyMinute();
+    at('2026-12-20T22:00:00');
+    await tg.everyMinute();
+    expect(reminders()).toHaveLength(0);
+  });
+});

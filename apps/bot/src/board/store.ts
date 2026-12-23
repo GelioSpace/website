@@ -1,9 +1,9 @@
-import { eq, isNull } from 'drizzle-orm';
+import { eq, isNull, ne, or } from 'drizzle-orm';
 
 import type { Database } from '@geliospace/database';
 import { board } from '@geliospace/database/schema';
 
-export type Pinned = Omit<typeof board.$inferSelect, 'onlyRow'>;
+export type Pinned = Omit<typeof board.$inferSelect, 'onlyRow' | 'sundayReminder'>;
 export type Place = Pick<Pinned, 'chatId' | 'threadId'>;
 
 export class BoardStore {
@@ -45,5 +45,15 @@ export class BoardStore {
 
   async setAnnouncement(announcementId: number | null): Promise<void> {
     await this.#database.update(board).set({ announcementId });
+  }
+
+  /** True for the one caller that gets to send this Sunday's reminder. */
+  async claimSunday(date: string): Promise<boolean> {
+    const claimed = await this.#database
+      .update(board)
+      .set({ sundayReminder: date })
+      .where(or(isNull(board.sundayReminder), ne(board.sundayReminder, date)))
+      .returning({ messageId: board.messageId });
+    return claimed.length > 0;
   }
 }

@@ -64,13 +64,21 @@ export function describeToGuest(
 
 export function describeToResident(
   t: Translator,
-  { here, coming, open }: Status,
+  { here, coming, open, openedBy }: Status,
   residentIds: ReadonlySet<number>,
 ): string {
   const nameOf = ({ id, name }: Mark) =>
     residentIds.has(id) ? name : t('Presence.guest', { name });
   const sections = [
-    ...(open ? [[t('Presence.open')]] : []),
+    ...(open
+      ? [
+          [
+            openedBy === undefined
+              ? t('Presence.open')
+              : t('Presence.openedBy', { name: openedBy.name, time: formatTime(openedBy.at) }),
+          ],
+        ]
+      : []),
     ...(here.length > 0
       ? [
           [

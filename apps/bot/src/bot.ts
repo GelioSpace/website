@@ -113,6 +113,7 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
     everyMinute: async () => {
       await board.sync();
       await presence.askWhoIsLeaving(bot.api);
+      await board.remindOnSunday(Date.now());
     },
   };
 }

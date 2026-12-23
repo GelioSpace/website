@@ -64,7 +64,7 @@ it.each([
   sql`INSERT INTO presence VALUES (1, 'a', 'gone', NULL, 1, NULL, NULL, NULL)`,
   sql`INSERT INTO presence VALUES (1, 'a', 'here', NULL, 'soon', NULL, NULL, NULL)`,
   sql`INSERT INTO presence VALUES (1, NULL, 'here', NULL, 1, NULL, NULL, NULL)`,
-  sql`INSERT INTO opening VALUES (2)`,
+  sql`INSERT INTO opening VALUES (2, NULL, NULL, NULL)`,
 ])('refuses rows that the types do not allow (%#)', (statement) => {
   expect(() => sqliteDatabase(':memory:', migrations).run(statement)).toThrow();
 });

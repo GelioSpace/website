@@ -58,7 +58,8 @@
       "waitingShort": "I'll write to you in private when it opens.",
       "opened": "☀️ Geliospace is open for guests, come in. How to get there: /where"
     },
-    "stillHere": "Are you still in the hangar? Your mark ends at {time}."
+    "stillHere": "Are you still in the hangar? Your mark ends at {time}.",
+    "openedBy": "Open for guests since {time} ({name})."
   },
   "Board": {
     "opened": "☀️ Open for guests. A good reason to drop in.",
@@ -66,7 +67,8 @@
     "moved": "This board is no longer updated, the new one is pinned.",
     "whereToUse": "Send this in the public chat, that's where the board goes.",
     "notHere": "This is the residents' chat, the board belongs in the public one.",
-    "needsRights": "Make me an administrator who can pin messages, then send /board again."
+    "needsRights": "Make me an administrator who can pin messages, then send /board again.",
+    "sunday": "It is Sunday: from {opens} to {closes} somebody is usually in. The board shows who is coming and whether guests are welcome.\nResidents, if you are coming, write /coming with a time, for example /coming at 4pm, so guests know when to set off."
   },
   "Residents": {
     "superadminsOnly": "Only superadmins can do that.",

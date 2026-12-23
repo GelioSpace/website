@@ -1,9 +1,9 @@
 {
   "Space": {
-    "schedule": "Every Sunday, {opens} to {closes}",
+    "schedule": "On Sundays, {opens} to {closes}, somebody is usually in",
     "walk": "A {minutes}-minute walk from Garegin Nzhdeh Square metro station.",
     "gate": "Stuck at the gate? Don't panic. Post in the chat and someone will let you in.",
     "address": "The gate is at 31/6 Manandyan Street. Give taxi drivers the same address.",
-    "otherDays": "Some Sundays nobody is in, and on other days somebody is. Ask in the chat before you set out."
+    "otherDays": "That is not a promise, and on other days somebody may be in too. Before you set out, look at the chat: the pinned message shows who is coming today, and if it is empty, ask."
   }
 }

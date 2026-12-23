@@ -15,6 +15,20 @@ export interface Status {
   coming: Mark[];
   /** Guests may drop in. Being there is not enough: people also come to weld or to sleep. */
   open: boolean;
+  /** Who said so. The residents answer for guests together; this is only a record. */
+  openedBy: { name: string; at: number } | undefined;
+}
+
+function openingOf(rows: (typeof opening.$inferSelect)[]): Pick<Status, 'open' | 'openedBy'> {
+  const [row] = rows;
+  const { openedByName: name, openedAt: at } = row ?? {};
+  return {
+    open: row !== undefined,
+    openedBy:
+      name === undefined || name === null || at === undefined || at === null
+        ? undefined
+        : { name, at },
+  };
 }
 
 export class PresenceStore {
@@ -56,8 +70,12 @@ export class PresenceStore {
     await this.#database.delete(presence).where(eq(presence.id, id));
   }
 
-  async open(): Promise<void> {
-    await this.#database.insert(opening).values({ onlyRow: 1 }).onConflictDoNothing();
+  /** The first to open is the one on record; opening again while open changes nothing. */
+  async open({ id, name }: Person, now: number): Promise<void> {
+    await this.#database
+      .insert(opening)
+      .values({ onlyRow: 1, openedBy: id, openedByName: name, openedAt: now })
+      .onConflictDoNothing();
   }
 
   async close(): Promise<void> {
@@ -94,7 +112,7 @@ export class PresenceStore {
     return {
       here: marks.filter((mark) => mark.state === 'here'),
       coming: marks.filter((mark) => mark.state === 'coming'),
-      open: (await this.#database.select().from(opening)).length > 0,
+      ...openingOf(await this.#database.select().from(opening)),
     };
   }
 }

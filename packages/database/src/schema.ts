@@ -54,9 +54,20 @@ export const waiting = sqliteTable('waiting', {
 });
 
 /** The row exists while guests are welcome. */
-export const opening = sqliteTable('opening', { onlyRow: integer('id').primaryKey() }, (table) => [
-  check('opening_one_row', sql`${table.onlyRow} = 1`),
-]);
+export const opening = sqliteTable(
+  'opening',
+  {
+    onlyRow: integer('id').primaryKey(),
+    /**
+     * Who said guests are welcome, and when. The residents answer for the guests together; this is
+     * a record, not a host. Empty in a row from before it was kept.
+     */
+    openedBy: integer('opened_by'),
+    openedByName: text('opened_by_name'),
+    openedAt: integer('opened_at'),
+  },
+  (table) => [check('opening_one_row', sql`${table.onlyRow} = 1`)],
+);
 
 /** The pinned message in the public chat. */
 export const board = sqliteTable(
@@ -71,6 +82,8 @@ export const board = sqliteTable(
     text: text().notNull(),
     /** The message about being open for guests. 0 while it is being sent, empty when there is none. */
     announcementId: integer('announcement_id'),
+    /** The Sunday, as 2026-12-20, of the last Sunday reminder, so it goes out once. */
+    sundayReminder: text('sunday_reminder'),
   },
   (table) => [check('board_one_row', sql`${table.onlyRow} = 1`)],
 );

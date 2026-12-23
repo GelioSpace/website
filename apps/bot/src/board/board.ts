@@ -3,8 +3,14 @@ import { GrammyError, type Api } from 'grammy';
 import { translator } from '../messages.ts';
 import type { PresenceStore, Status } from '../presence/store.ts';
 import type { Residents } from '../residents/store.ts';
+import { openDay } from '@geliospace/space';
+
+import { dayOf, isPast } from '../presence/time.ts';
 import { boardKeyboard, describeInPublic } from '../presence/view.ts';
 import type { BoardStore, Pinned, Place } from './store.ts';
+
+/** On Sundays, when the board reminds the chat that it is the open day. */
+const sundayReminderAt = '11:00';
 
 // One message for the whole chat, so it cannot follow each reader's language. The chat speaks Russian.
 const t = translator('ru');
@@ -123,6 +129,22 @@ export class Board {
       if (error.error_code === 429) return 'later';
       throw error;
     }
+  }
+
+  /**
+   * On a Sunday morning, a word under the board: people are usually in today, the board says who
+   * is coming, and residents who are coming should say so. Once a Sunday, without a sound.
+   */
+  async remindOnSunday(now: number): Promise<void> {
+    const { date, sunday } = dayOf(now);
+    if (!sunday || !isPast(sundayReminderAt, now) || isPast(openDay.closes, now)) return;
+    const pinned = await this.#store.get();
+    if (pinned === undefined || !(await this.#store.claimSunday(date))) return;
+    await this.#api.sendMessage(pinned.chatId, t('Board.sunday', openDay), {
+      ...inTopic(pinned),
+      disable_notification: true,
+      reply_parameters: { message_id: pinned.messageId, allow_sending_without_reply: true },
+    });
   }
 }
 

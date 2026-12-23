@@ -25,7 +25,11 @@ for people used to those names from other bots.
   when a resident opens for guests, and forgets the wish. It lasts until 5 in the morning. Someone who
   has never opened the bot is sent there first, since a bot may not write first.
 - Being there and being open for guests are two different things. Closing for guests checks nobody out,
-  and when the last person leaves, it closes by itself.
+  and when the last person leaves, it closes by itself. The residents answer for guests together; the bot
+  only records who opened and when, and shows it to residents.
+- On Sundays at 11:00 the bot writes once under the board, without a sound: from 15:00 to 22:00 somebody
+  is usually in, the board shows who is coming, and residents who are coming should say so with
+  `/coming`. The open day is not a promise, so the board never opens for guests by itself.
 - Names are shown only in the residents' chat and to residents in private or in a pop-up. Everyone else
   learns how many are coming, whether somebody is there, and the earliest time a resident named, so a
   guest knows when to set off, with up to three residents' reasons. A guest's own time and words are left

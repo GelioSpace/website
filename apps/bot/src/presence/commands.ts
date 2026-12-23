@@ -338,7 +338,7 @@ export class Presence {
   async #open(ctx: Context, person: Person): Promise<string> {
     // Guests need somebody to come to, so whoever lets them in is there.
     await this.arrive(ctx, person);
-    await this.#store.open();
+    await this.#store.open(person, Date.now());
     return translatorFor(ctx)('Presence.opened');
   }
 
