@@ -28,7 +28,7 @@ await redirectsTo('/hy', { 'accept-language': 'ru', cookie: 'NEXT_LOCALE=hy' });
 const terminal = await get('/', { 'user-agent': 'curl/8.7.1', 'accept-language': 'ru' });
 assert.equal(terminal.status, 200);
 assert.match(terminal.headers.get('content-type') ?? '', /^text\/plain/);
-assert.match(await terminal.text(), /Каждое воскресенье/);
+assert.match(await terminal.text(), /По воскресеньям/);
 for (const locale of ['en', 'ru', 'hy']) {
   const text = await (await get(`/${locale}/txt`)).text();
   assert.ok(text.includes('https://t.me/hackthesun') && !text.includes('\u001B'), locale);
