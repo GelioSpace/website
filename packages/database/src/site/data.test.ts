@@ -51,9 +51,9 @@ it('shows the temperature only while it is fresh', async () => {
     { place: 'downstairs', celsius: 5.3, measuredAt: hour + 1 },
   ]);
   const site = sqliteSiteData(path);
-  expect(await site.temperature(hour * 2 - 1)).toEqual({ office: 20.08, downstairs: 5.3 });
-  expect(await site.temperature(hour * 2)).toEqual({ downstairs: 5.3 });
-  expect(await site.temperature(hour * 3)).toEqual({});
+  expect(await site.temperature(hour * 4 - 1)).toEqual({ office: 20.08, downstairs: 5.3 });
+  expect(await site.temperature(hour * 4)).toEqual({ downstairs: 5.3 });
+  expect(await site.temperature(hour * 4 + 1)).toEqual({});
 });
 
 it('cannot write', () => {

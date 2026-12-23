@@ -3,8 +3,12 @@ import { and, eq, exists, gt } from 'drizzle-orm';
 import type { Database } from '../index.ts';
 import { opening, presence, temperature, type Place } from '../schema.ts';
 
-/** A sensor silent for longer is not shown: an old temperature is a wrong one. */
-const temperatureLifetime = 60 * 60_000;
+/**
+ * A sensor silent for longer is not shown: an old temperature is a wrong one. The one downstairs
+ * speaks when the temperature moves and once an hour when it does not, sometimes later: an hour
+ * hid it every time it was a minute late. The hangar warms and cools slowly.
+ */
+const temperatureLifetime = 3 * 60 * 60_000;
 
 /**
  * Everything the website may know. The database also holds names, Telegram ids and invite links,
