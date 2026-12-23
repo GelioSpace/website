@@ -47,7 +47,8 @@
       "open": "Guests welcome",
       "close": "Close for guests",
       "who": "Who's there?",
-      "notify": "Tell me when it opens"
+      "notify": "Tell me when it opens",
+      "stay": "2 more hours"
     },
     "plan": "Plans: {note}.",
     "withNote": "{person}: {note}",
@@ -56,7 +57,8 @@
       "waiting": "I'll write here when someone opens for guests. Today only, until 5 in the morning.",
       "waitingShort": "I'll write to you in private when it opens.",
       "opened": "☀️ Geliospace is open for guests, come in. How to get there: /where"
-    }
+    },
+    "stillHere": "Are you still in the hangar? Your mark ends at {time}."
   },
   "Board": {
     "opened": "☀️ Open for guests. A good reason to drop in.",

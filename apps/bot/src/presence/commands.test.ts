@@ -177,3 +177,49 @@ describe('fixing a plan', () => {
     expect(tg.messages).toHaveLength(before);
   });
 });
+
+describe('leaving', () => {
+  const at = (time: string) => vi.setSystemTime(Date.parse(`2026-12-19T${time}:00+04:00`));
+  const questions = () =>
+    tg.messages.filter(
+      ({ chatId, text }) => chatId === anya.id && text.startsWith('Вы ещё в ангаре'),
+    );
+
+  it('asks once, shortly before the mark ends', async () => {
+    await tg.say(anya, '/here 21:00');
+    at('20:40');
+    await tg.everyMinute();
+    expect(questions()).toHaveLength(0);
+    at('20:46');
+    await tg.everyMinute();
+    await tg.everyMinute();
+    expect(questions()).toEqual([
+      expect.objectContaining({ text: 'Вы ещё в ангаре? Отметка кончится в 21:00.' }),
+    ]);
+  });
+
+  it('stays two more hours, and asks again before those end', async () => {
+    await tg.say(anya, '/here 21:00');
+    at('20:50');
+    await tg.everyMinute();
+    await tg.press(anya, 'Ещё 2 часа');
+    expect(await marks()).toMatchObject([{ until: Date.parse('2026-12-19T23:00:00+04:00') }]);
+    at('22:50');
+    await tg.everyMinute();
+    expect(tg.last(anya)?.text).toBe('Вы ещё в ангаре? Отметка кончится в 23:00.');
+  });
+
+  it('checks out from the question', async () => {
+    await tg.say(anya, '/here 21:00');
+    at('20:50');
+    await tg.everyMinute();
+    await tg.press(anya, 'Меня нет');
+    expect(await marks()).toEqual([]);
+  });
+
+  it('checks out from the sticker inside the door', async () => {
+    await tg.say(anya, '/here');
+    expect(await tg.say(anya, '/start bye')).toBe('Записано: вас нет.');
+    expect(await marks()).toEqual([]);
+  });
+});

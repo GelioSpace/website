@@ -13,6 +13,7 @@ export const buttons = {
   close: 'presence:close',
   who: 'presence:who',
   notify: 'presence:notify',
+  stay: 'presence:stay',
 } as const;
 
 /**
@@ -144,4 +145,10 @@ function residentRow(t: Translator, open: boolean): InlineKeyboard {
       t(open ? 'Presence.buttons.close' : 'Presence.buttons.open'),
       open ? buttons.close : buttons.open,
     );
+}
+
+export function stillHereKeyboard(t: Translator): InlineKeyboard {
+  return new InlineKeyboard()
+    .text(t('Presence.buttons.stay'), buttons.stay)
+    .text(t('Presence.buttons.away'), buttons.away);
 }

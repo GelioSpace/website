@@ -123,7 +123,7 @@ describe('being open for guests', () => {
   it('is announced once and taken back when it is over', async () => {
     await press(anya, 'Гостям можно');
     await press(bob, 'Я тут');
-    await tg.syncBoard();
+    await tg.everyMinute();
     expect(inChat()).toHaveLength(2);
     expect(inChat()[1]?.text).toMatch(/^☀️ Открыто для гостей/);
     await press(anya, 'Закрыть для гостей');
@@ -138,7 +138,7 @@ describe('being open for guests', () => {
     await press(anya, 'Меня нет');
     expect(board().text).toMatch(/^☀️ Открыто/);
     vi.setSystemTime(Date.parse('2026-12-19T16:00:00Z'));
-    await tg.syncBoard();
+    await tg.everyMinute();
     expect(board().text).toMatch(/^Никто не отметился/);
     expect(inChat()[1]?.text).toMatch(/уже закрыто/);
     // The next person to come does not open the door by accident.
@@ -149,7 +149,7 @@ describe('being open for guests', () => {
   it('is announced once even if two updates come together', async () => {
     await tg.say(anya, '/here');
     await tg.database.insert(opening).values({ onlyRow: 1 });
-    await Promise.all([tg.syncBoard(), tg.syncBoard()]);
+    await Promise.all([tg.everyMinute(), tg.everyMinute()]);
     expect(inChat()).toHaveLength(2);
   });
 
@@ -157,7 +157,7 @@ describe('being open for guests', () => {
     tg.refusals.set('sendMessage', { code: 500, description: 'Internal Server Error' });
     await expect(press(anya, 'Гостям можно')).rejects.toThrow('Refused');
     tg.refusals.clear();
-    await tg.syncBoard();
+    await tg.everyMinute();
     expect(inChat()).toHaveLength(2);
   });
 });
@@ -168,7 +168,7 @@ describe('trouble with the chat', () => {
     await press(anya, 'Я тут');
     expect(board().text).toMatch(/^Никто/);
     tg.refusals.clear();
-    await tg.syncBoard();
+    await tg.everyMinute();
     expect(board().text).toMatch(/^Сейчас/);
   });
 
@@ -176,7 +176,7 @@ describe('trouble with the chat', () => {
     tg.messages.length = 0;
     await tg.say(anya, '/here');
     const before = tg.calls.length;
-    await tg.syncBoard();
+    await tg.everyMinute();
     expect(tg.calls).toHaveLength(before);
   });
 });
@@ -185,7 +185,7 @@ it('goes on working in private after the bot was removed from the chat', async (
   tg.refusals.set('editMessageText', { code: 403, description: 'Forbidden: bot was kicked' });
   expect(await tg.say(anya, '/open')).toMatch(/^Открыто/);
   tg.refusals.clear();
-  await tg.syncBoard();
+  await tg.everyMinute();
   expect(inChat()).toHaveLength(1);
 });
 

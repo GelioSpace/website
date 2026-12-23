@@ -1,4 +1,4 @@
-import { eq, isNull, lte, notExists } from 'drizzle-orm';
+import { and, eq, gt, isNull, lte, notExists } from 'drizzle-orm';
 
 import type { Database } from '@geliospace/database';
 import { opening, presence, waiting } from '@geliospace/database/schema';
@@ -24,12 +24,32 @@ export class PresenceStore {
     this.#database = database;
   }
 
-  /** Replaces whatever this person said before. */
-  async mark(mark: Mark): Promise<void> {
+  /** Replaces whatever this person said before, and so may ask them again later. */
+  async mark(said: Omit<Mark, 'askedAt'>): Promise<void> {
+    const mark = { ...said, askedAt: null };
     await this.#database
       .insert(presence)
       .values(mark)
       .onConflictDoUpdate({ target: presence.id, set: mark });
+  }
+
+  /** People in the hangar whose mark ends within `ahead` and who have not been asked about it. */
+  async endingSoon(now: number, ahead: number): Promise<Mark[]> {
+    return this.#database
+      .select()
+      .from(presence)
+      .where(
+        and(
+          eq(presence.state, 'here'),
+          gt(presence.until, now),
+          lte(presence.until, now + ahead),
+          isNull(presence.askedAt),
+        ),
+      );
+  }
+
+  async asked(id: number, now: number): Promise<void> {
+    await this.#database.update(presence).set({ askedAt: now }).where(eq(presence.id, id));
   }
 
   async remove(id: number): Promise<void> {

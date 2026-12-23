@@ -1,4 +1,4 @@
-import { Composer, type Context } from 'grammy';
+import { Composer, type Api, type Context } from 'grammy';
 
 import type { Board } from '../board/board.ts';
 import { translatorFor, translatorForLanguage } from '../messages.ts';
@@ -14,6 +14,7 @@ import {
   describeToResident,
   guestKeyboard,
   residentKeyboard,
+  stillHereKeyboard,
 } from './view.ts';
 
 const hour = 60 * 60_000;
@@ -21,6 +22,10 @@ const hour = 60 * 60_000;
 const defaultHours = 4;
 /** How long to keep expecting someone who is late. */
 const latenessHours = 1;
+/** How long before a mark runs out its owner is asked whether they are still there. */
+const questionMinutes = 15;
+/** What "still here" adds. */
+const stayHours = 2;
 /** Telegram's limit for a pop-up window. */
 const longestAlert = 200;
 
@@ -42,7 +47,6 @@ export class Presence {
     composer.command('who', (ctx) => this.show(ctx));
 
     // The other names are ones people know from other bots. They stay out of the menu.
-
     composer.command(['here', 'in'], async (ctx) => {
       const person = await this.#requireResident(ctx);
       if (person === undefined) return;
@@ -53,7 +57,14 @@ export class Presence {
         await ctx.reply(t('Presence.hereUsage', { hours: defaultHours, furthest: furthestHours }));
         return;
       }
-      await this.#store.mark({ ...person, state: 'here', arrivesAt: null, until, note: null });
+      await this.#store.mark({
+        ...person,
+        state: 'here',
+        arrivesAt: null,
+        until,
+        note: null,
+        language: ctx.from?.language_code ?? null,
+      });
       await ctx.reply(t('Presence.here', { time: formatTime(until) }));
       await this.#board.sync();
     });
@@ -97,8 +108,7 @@ export class Presence {
     composer.command(['bye', 'out'], async (ctx) => {
       const person = personOf(ctx);
       if (person === undefined) return;
-      await this.#store.remove(person.id);
-      await ctx.reply(translatorFor(ctx)('Presence.away'));
+      await ctx.reply(await this.leave(ctx, person));
       await this.#board.sync();
     });
 
@@ -149,12 +159,15 @@ export class Presence {
       [buttons.here]: (ctx: Context, person: Person) => this.arrive(ctx, person),
       [buttons.open]: (ctx: Context, person: Person) => this.#open(ctx, person),
       [buttons.close]: (ctx: Context) => this.#close(ctx),
-      [buttons.away]: async (ctx: Context, person: Person) => {
-        await this.#store.remove(person.id);
-        return translatorFor(ctx)('Presence.away');
-      },
+      [buttons.stay]: (ctx: Context, person: Person) => this.#stay(ctx, person),
+      [buttons.away]: (ctx: Context, person: Person) => this.leave(ctx, person),
     };
-    const forResidents: readonly string[] = [buttons.here, buttons.open, buttons.close];
+    const forResidents: readonly string[] = [
+      buttons.here,
+      buttons.stay,
+      buttons.open,
+      buttons.close,
+    ];
 
     for (const [button, act] of Object.entries(actions)) {
       composer.callbackQuery(button, async (ctx) => {
@@ -191,7 +204,14 @@ export class Presence {
       now + defaultHours * hour,
       here.find(({ id }) => id === person.id)?.until ?? 0,
     );
-    await this.#store.mark({ ...person, state: 'here', arrivesAt: null, until, note: null });
+    await this.#store.mark({
+      ...person,
+      state: 'here',
+      arrivesAt: null,
+      until,
+      note: null,
+      language: ctx.from?.language_code ?? null,
+    });
     return translatorFor(ctx)('Presence.here', { time: formatTime(until) });
   }
 
@@ -208,6 +228,7 @@ export class Presence {
         arrivesAt: null,
         until: endOfToday(now),
         note: null,
+        language: ctx.from?.language_code ?? null,
       });
     }
     if (await this.#residents.has(person.id)) return t('Presence.today');
@@ -233,6 +254,7 @@ export class Presence {
       arrivesAt,
       until: arrivesAt === null ? endOfToday(now) : arrivesAt + latenessHours * hour,
       note,
+      language: ctx.from?.language_code ?? null,
     });
     return (
       [
@@ -243,6 +265,47 @@ export class Presence {
         ...((await this.#residents.has(person.id)) ? [] : [await this.#guestNote(ctx)]),
       ].join(' ') + `\n${t('Presence.fixPlan')}`
     );
+  }
+
+  /**
+   * Asks in private whether somebody is still there, shortly before their mark runs out. People
+   * forget to check out and forget to stay checked in; one question a visit fixes both.
+   */
+  async askWhoIsLeaving(api: Api): Promise<void> {
+    const now = Date.now();
+    const ending = await this.#store.endingSoon(now, questionMinutes * 60_000);
+    for (const { id, until, language } of ending) {
+      // Asked before the message goes, so a failed send is not retried every minute.
+      await this.#store.asked(id, now);
+      const t = translatorForLanguage(language ?? undefined);
+      await tell(
+        api,
+        id,
+        t('Presence.stillHere', { time: formatTime(until) }),
+        stillHereKeyboard(t),
+      );
+    }
+  }
+
+  async leave(ctx: Context, person: Person): Promise<string> {
+    await this.#store.remove(person.id);
+    return translatorFor(ctx)('Presence.away');
+  }
+
+  async #stay(ctx: Context, person: Person): Promise<string> {
+    const now = Date.now();
+    const { here } = await this.#store.status(now);
+    const until =
+      Math.max(now, here.find(({ id }) => id === person.id)?.until ?? now) + stayHours * hour;
+    await this.#store.mark({
+      ...person,
+      state: 'here',
+      arrivesAt: null,
+      until,
+      note: null,
+      language: ctx.from?.language_code ?? null,
+    });
+    return translatorFor(ctx)('Presence.here', { time: formatTime(until) });
   }
 
   /** "Tell me when it opens", from the link the button sends a stranger to. */

@@ -37,6 +37,10 @@ export const presence = sqliteTable(
     until: integer().notNull(),
     /** What the person is coming for, in their words: "паять". Empty if they did not say. */
     note: text(),
+    /** Telegram's language of the person, to ask them in it whether they are still there. */
+    language: text(),
+    /** When they were asked, so they are asked once. */
+    askedAt: integer('asked_at'),
   },
   (table) => [check('presence_state', sql`${table.state} in ('here', 'coming')`)],
 );

@@ -18,7 +18,9 @@ for people used to those names from other bots.
   to pin) and `/link` in the residents' chat (rights to invite and ban). In a chat with topics the board
   appears in the topic where it was asked for.
 - A sticker at the door with `t.me/<bot>?start=here` checks a resident in and tells a guest whether
-  anyone is inside.
+  anyone is inside. One inside, by the way out, with `t.me/<bot>?start=bye`, checks out.
+- A quarter of an hour before a resident's mark runs out, the bot asks them in private whether they are
+  still there: two more hours, or checked out. Once a mark.
 - "Tell me when it opens" on the board or in private: the bot writes to that person once, in private,
   when a resident opens for guests, and forgets the wish. It lasts until 5 in the morning. Someone who
   has never opened the bot is sent there first, since a bot may not write first.

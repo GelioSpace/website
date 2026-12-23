@@ -22,7 +22,7 @@ export interface BotOptions {
 export interface GeliospaceBot {
   bot: Bot;
   /** Marks expire by themselves, so the pinned message has to be looked at about once a minute. */
-  syncBoard: () => Promise<void>;
+  everyMinute: () => Promise<void>;
 }
 
 /** The bot itself. How updates reach it (polling or webhook) is up to the entry point. */
@@ -38,6 +38,12 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
     const t = translatorFor(ctx);
     const person = personOf(ctx);
     const isResident = await residents.has(person?.id);
+    // The sticker inside the door opens ?start=bye.
+    if (ctx.chat.type === 'private' && ctx.match === 'bye' && person !== undefined) {
+      await ctx.reply(await presence.leave(ctx, person));
+      await board.sync();
+      return;
+    }
     if (ctx.chat.type === 'private' && ctx.match === 'notify') {
       await ctx.reply(await presence.waitInPrivate(ctx));
       return;
@@ -102,5 +108,11 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
     residentsCommands(residents, membership),
   );
 
-  return { bot, syncBoard: () => board.sync() };
+  return {
+    bot,
+    everyMinute: async () => {
+      await board.sync();
+      await presence.askWhoIsLeaving(bot.api);
+    },
+  };
 }

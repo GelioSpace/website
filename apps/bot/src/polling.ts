@@ -16,7 +16,7 @@ const token = requireSecret('BOT_TOKEN');
 const superadmins = parseSuperadmins(requireEnv('SUPERADMIN_IDS'));
 // The keeper migrates the file. The bot starts once it has every table this version knows.
 const database = await currentSqliteDatabase(requireEnv('DATABASE_PATH'), migrations);
-const { bot, syncBoard } = createBot({ token, superadmins, database });
+const { bot, everyMinute } = createBot({ token, superadmins, database });
 
 // Without this, one failed reply, say to someone who has blocked the bot, stops it for everybody.
 // Only the cause is written down: the context around it holds the token and the message.
@@ -26,7 +26,7 @@ bot.catch(({ error, ctx }) => {
 
 // Marks expire by themselves, and the pinned message has to follow.
 const clock = setInterval(() => {
-  syncBoard().catch((error: unknown) => {
+  everyMinute().catch((error: unknown) => {
     report('Updating the board', error);
   });
 }, 60_000);

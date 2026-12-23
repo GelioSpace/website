@@ -14,7 +14,7 @@ interface Env {
 
 interface Running {
   handle: (request: Request) => Promise<Response>;
-  syncBoard: () => Promise<void>;
+  everyMinute: () => Promise<void>;
 }
 
 // Built once per isolate, so getMe is not called again for every update.
@@ -25,14 +25,14 @@ function start({ BOT_TOKEN, WEBHOOK_SECRET, SUPERADMIN_IDS, DB }: Env): Running 
   // Without a secret anyone who finds the address could pose as Telegram.
   if (!WEBHOOK_SECRET) throw new Error('Missing secret WEBHOOK_SECRET');
   if (!SUPERADMIN_IDS) throw new Error('Missing secret SUPERADMIN_IDS');
-  const { bot, syncBoard } = createBot({
+  const { bot, everyMinute } = createBot({
     token: BOT_TOKEN,
     superadmins: parseSuperadmins(SUPERADMIN_IDS),
     database: d1Database(DB),
   });
   return {
     handle: webhookCallback(bot, 'cloudflare-mod', { secretToken: WEBHOOK_SECRET }),
-    syncBoard,
+    everyMinute,
   };
 }
 
@@ -46,6 +46,6 @@ export default {
   /** Every minute, see wrangler.jsonc. */
   async scheduled(_event: unknown, env: Env): Promise<void> {
     running ??= start(env);
-    await running.syncBoard();
+    await running.everyMinute();
   },
 };

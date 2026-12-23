@@ -39,7 +39,7 @@ interface Call {
 /** The bot together with a Telegram that remembers messages, so that a test can tell a whole story. */
 export function telegram() {
   const database = sqliteDatabase(':memory:', migrations);
-  const { bot, syncBoard } = createBot({
+  const { bot, everyMinute } = createBot({
     token: '1:test',
     superadmins: [boss.id, deputy.id],
     database,
@@ -154,7 +154,7 @@ export function telegram() {
 
   return {
     database,
-    syncBoard,
+    everyMinute,
     messages,
     calls,
     pinned,
