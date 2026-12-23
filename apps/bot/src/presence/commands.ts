@@ -107,7 +107,7 @@ export class Presence {
       const status = await this.#store.status(Date.now());
       const text = (await this.#residents.has(ctx.from.id))
         ? await this.#describeToResident(ctx, status)
-        : describeInPublic(translatorFor(ctx), status);
+        : describeInPublic(translatorFor(ctx), status, await this.#residents.ids());
       await ctx.answerCallbackQuery(
         text.length > longestAlert
           ? { url: `https://t.me/${ctx.me.username}?start=who` }
@@ -221,15 +221,13 @@ export class Presence {
       };
     }
     return {
-      text: describeToGuest(t, status),
+      text: describeToGuest(t, status, await this.#residents.ids()),
       keyboard: isPrivate ? guestKeyboard(t) : undefined,
     };
   }
 
   async #describeToResident(ctx: Context, status: Status): Promise<string> {
-    const residents = await this.#residents.list();
-    const ids = new Set([...this.#residents.superadmins, ...residents.map(({ id }) => id)]);
-    return describeToResident(translatorFor(ctx), status, ids);
+    return describeToResident(translatorFor(ctx), status, await this.#residents.ids());
   }
 
   async #requireResident(ctx: Context): Promise<Person | undefined> {

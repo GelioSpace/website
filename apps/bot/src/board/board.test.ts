@@ -54,6 +54,14 @@ describe('the board', () => {
     expect(inChat()).toHaveLength(1);
   });
 
+  it('shows when the first resident comes, not when a guest does', async () => {
+    await tg.say(guest, '/coming 20:00');
+    expect(board().text).toMatch(/Сегодня собираются: 1$/);
+    await tg.say(anya, '/coming 22:00');
+    await tg.say(bob, '/coming 21:00');
+    expect(board().text).toMatch(/Сегодня собираются: 3, первый к 21:00$/);
+  });
+
   it('follows what people tell the bot in private', async () => {
     await tg.say(anya, '/here');
     expect(board().text).toMatch(/^Сейчас в ангаре кто-то есть/);

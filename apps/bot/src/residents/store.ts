@@ -34,6 +34,12 @@ export class Residents {
     return this.#database.select().from(resident).orderBy(resident.name, resident.id);
   }
 
+  /** With the superadmins. */
+  async ids(): Promise<ReadonlySet<number>> {
+    const residents = await this.list();
+    return new Set([...this.superadmins, ...residents.map(({ id }) => id)]);
+  }
+
   /** False if the person is a resident already. */
   async add({ id, name }: Person): Promise<boolean> {
     await this.#database.delete(residentRequest).where(eq(residentRequest.id, id));

@@ -30,7 +30,7 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
   const bot = new Bot(token);
   const residents = new Residents(database, superadmins);
   const presenceStore = new PresenceStore(database);
-  const board = new Board(bot.api, new BoardStore(database), presenceStore);
+  const board = new Board(bot.api, new BoardStore(database), presenceStore, residents);
   const presence = new Presence(presenceStore, residents, board);
   const membership = new Membership(bot.api, residents, presenceStore, board);
 

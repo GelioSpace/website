@@ -24,7 +24,8 @@
       "open": "☀️ Open for guests, come in.",
       "somebody": "Someone is in the hangar now. If you'd like to come, write in the chat.",
       "nobody": "Nobody has checked in. If you'd like to come, ask in the chat.",
-      "coming": "Coming today: {count}"
+      "coming": "Coming today: {count}",
+      "comingFrom": "Coming today: {count}, the first by {time}"
     },
     "here": "Noted: you're in the hangar until {time}.",
     "alreadyHere": "You're already marked as being in the hangar.",

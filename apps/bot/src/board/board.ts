@@ -2,6 +2,7 @@ import { GrammyError, type Api } from 'grammy';
 
 import { translator } from '../messages.ts';
 import type { PresenceStore, Status } from '../presence/store.ts';
+import type { Residents } from '../residents/store.ts';
 import { boardKeyboard, describeInPublic } from '../presence/view.ts';
 import type { BoardStore, Pinned, Place } from './store.ts';
 
@@ -13,11 +14,13 @@ export class Board {
   readonly #api: Api;
   readonly #store: BoardStore;
   readonly #presence: PresenceStore;
+  readonly #residents: Residents;
 
-  constructor(api: Api, store: BoardStore, presence: PresenceStore) {
+  constructor(api: Api, store: BoardStore, presence: PresenceStore, residents: Residents) {
     this.#api = api;
     this.#store = store;
     this.#presence = presence;
+    this.#residents = residents;
   }
 
   async isBoard(chatId: number | undefined, messageId: number | undefined): Promise<boolean> {
@@ -29,7 +32,7 @@ export class Board {
   async post(place: Place): Promise<void> {
     const previous = await this.#store.get();
     const status = await this.#presence.status(Date.now());
-    const text = describeInPublic(t, status);
+    const text = describeInPublic(t, status, await this.#residents.ids());
     const { message_id: messageId } = await this.#api.sendMessage(place.chatId, text, {
       ...inTopic(place),
       disable_notification: true,
@@ -52,7 +55,7 @@ export class Board {
 
   /** False if the board is no longer there. */
   async #updateText(board: Pinned, status: Status): Promise<boolean> {
-    const text = describeInPublic(t, status);
+    const text = describeInPublic(t, status, await this.#residents.ids());
     if (text === board.text) return true;
     const result = await this.#edit(board.chatId, board.messageId, text, {
       reply_markup: boardKeyboard(t, status.open),

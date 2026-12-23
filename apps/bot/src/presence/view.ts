@@ -14,18 +14,37 @@ export const buttons = {
   who: 'presence:who',
 } as const;
 
-/** What anyone may read: no names, and no hint about when the hangar will be empty. */
-export function describeInPublic(t: Translator, { here, coming, open }: Status): string {
+/**
+ * What anyone may read: no names. The earliest time a resident named is shown, so a guest knows
+ * when to set off; the members decided that an empty hangar showing through it does not matter.
+ * A guest's own time is left out: a guest at the gate lets nobody in.
+ */
+export function describeInPublic(
+  t: Translator,
+  { here, coming, open }: Status,
+  residentIds: ReadonlySet<number>,
+): string {
   const now = open ? 'open' : here.length > 0 ? 'somebody' : 'nobody';
-  return [
-    t(`Presence.public.${now}`),
-    ...(coming.length > 0 ? [t('Presence.public.coming', { count: coming.length })] : []),
-  ].join('\n');
+  // Marks come sorted by the time named, the ones without a time last.
+  const first = coming.find(({ id, arrivesAt }) => arrivesAt !== null && residentIds.has(id));
+  return [t(`Presence.public.${now}`), ...describeComing(t, coming.length, first?.arrivesAt)].join(
+    '\n',
+  );
 }
 
-export function describeToGuest(t: Translator, status: Status): string {
+function describeComing(t: Translator, count: number, firstAt: number | null | undefined) {
+  if (count === 0) return [];
+  if (firstAt === null || firstAt === undefined) return [t('Presence.public.coming', { count })];
+  return [t('Presence.public.comingFrom', { count, time: formatTime(firstAt) })];
+}
+
+export function describeToGuest(
+  t: Translator,
+  status: Status,
+  residentIds: ReadonlySet<number>,
+): string {
   return [
-    describeInPublic(t, status),
+    describeInPublic(t, status, residentIds),
     t('Space.schedule', openDay),
     `${t('Space.otherDays')}\n${links.chat}`,
   ].join('\n\n');

@@ -19,8 +19,9 @@ Everyone can say `/coming` or `/coming 19:00`, `/bye`, and ask `/who`. Residents
 - Being there and being open for guests are two different things. Closing for guests checks nobody out,
   and when the last person leaves, it closes by itself.
 - Names are shown only in the residents' chat and to residents in private or in a pop-up. Everyone else
-  learns how many are coming and whether somebody is there, but not until when: the chat is public, and
-  an empty hangar is nobody's business.
+  learns how many are coming, whether somebody is there, and the earliest time a resident named, so a
+  guest knows when to set off. A guest's own time is left out: a guest at the gate lets nobody in. How
+  long somebody stays is not shown.
 - Nobody is tracked: people check in themselves, marks expire, expired marks are deleted.
 
 ## On Cloudflare Workers
