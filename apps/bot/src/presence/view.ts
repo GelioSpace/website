@@ -12,6 +12,7 @@ export const buttons = {
   open: 'presence:open',
   close: 'presence:close',
   who: 'presence:who',
+  notify: 'presence:notify',
 } as const;
 
 /**
@@ -109,13 +110,22 @@ export function boardKeyboard(t: Translator, open: boolean): InlineKeyboard {
     .text(t('Presence.buttons.today'), buttons.today)
     .text(t('Presence.buttons.who'), buttons.who)
     .row()
+    .append(notifyRow(t, open))
     .append(residentRow(t, open));
 }
 
-export function guestKeyboard(t: Translator): InlineKeyboard {
+export function guestKeyboard(t: Translator, open: boolean): InlineKeyboard {
   return new InlineKeyboard()
     .text(t('Presence.buttons.today'), buttons.today)
-    .text(t('Presence.buttons.away'), buttons.away);
+    .text(t('Presence.buttons.away'), buttons.away)
+    .row()
+    .append(notifyRow(t, open));
+}
+
+/** Waiting for an opening makes sense only while it is closed. */
+function notifyRow(t: Translator, open: boolean): InlineKeyboard {
+  const row = new InlineKeyboard();
+  return open ? row : row.text(t('Presence.buttons.notify'), buttons.notify).row();
 }
 
 export function residentKeyboard(t: Translator, open: boolean): InlineKeyboard {

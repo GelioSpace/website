@@ -38,6 +38,10 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
     const t = translatorFor(ctx);
     const person = personOf(ctx);
     const isResident = await residents.has(person?.id);
+    if (ctx.chat.type === 'private' && ctx.match === 'notify') {
+      await ctx.reply(await presence.waitInPrivate(ctx));
+      return;
+    }
     // The sticker at the door opens t.me/<bot>?start=here, the pinned message may open ?start=who.
     if (ctx.chat.type === 'private' && (ctx.match === 'here' || ctx.match === 'who')) {
       if (ctx.match === 'here' && isResident && person !== undefined) {

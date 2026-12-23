@@ -132,7 +132,7 @@ describe('buttons in private', () => {
         .last(guest)
         ?.keyboard?.inline_keyboard.flat()
         .map(({ text }) => text),
-    ).toEqual(['Зайду сегодня', 'Меня нет']);
+    ).toEqual(['Зайду сегодня', 'Меня нет', 'Сообщить, когда откроют']);
     const answer = await tg.press(guest, 'Зайду сегодня');
     expect(answer).toMatchObject({ show_alert: true });
     expect(tg.last(guest)?.text).toContain('Сегодня собираются: 1');

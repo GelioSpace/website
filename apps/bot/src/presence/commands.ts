@@ -1,7 +1,8 @@
 import { Composer, type Context } from 'grammy';
 
 import type { Board } from '../board/board.ts';
-import { translatorFor } from '../messages.ts';
+import { translatorFor, translatorForLanguage } from '../messages.ts';
+import { tell } from '../telegram.ts';
 import type { Residents } from '../residents/store.ts';
 import type { Person, PresenceStore, Status } from './store.ts';
 import { readPlan, tooFar } from './plan/read.ts';
@@ -106,6 +107,7 @@ export class Presence {
       if (person === undefined) return;
       await ctx.reply(await this.#open(ctx, person));
       await this.#board.sync();
+      await this.#tellWaiting(ctx);
     });
 
     composer.command('close', async (ctx) => {
@@ -124,6 +126,22 @@ export class Presence {
           ? { url: `https://t.me/${ctx.me.username}?start=who` }
           : { text, show_alert: true },
       );
+    });
+
+    composer.callbackQuery(buttons.notify, async (ctx) => {
+      const t = translatorFor(ctx);
+      const now = Date.now();
+      if ((await this.#store.status(now)).open) {
+        await ctx.answerCallbackQuery({ text: t('Presence.guestWelcome'), show_alert: true });
+        return;
+      }
+      // A bot may not write first to someone who has never opened it: send them there instead.
+      if (!(await tell(ctx.api, ctx.from.id, t('Presence.notify.waiting')))) {
+        await ctx.answerCallbackQuery({ url: `https://t.me/${ctx.me.username}?start=notify` });
+        return;
+      }
+      await this.#store.wait(ctx.from.id, ctx.from.language_code ?? null, endOfToday(now));
+      await ctx.answerCallbackQuery({ text: t('Presence.notify.waitingShort') });
     });
 
     const actions = {
@@ -150,6 +168,7 @@ export class Presence {
         // A guest has to notice that a plan is not an agreement. A resident only needs a nod.
         await ctx.answerCallbackQuery({ text, show_alert: !isResident });
         await this.#board.sync();
+        if (button === buttons.open) await this.#tellWaiting(ctx);
         if (!(await this.#board.isBoard(ctx.chat?.id, ctx.msg?.message_id)))
           await this.#redraw(ctx);
       });
@@ -226,6 +245,28 @@ export class Presence {
     );
   }
 
+  /** "Tell me when it opens", from the link the button sends a stranger to. */
+  async waitInPrivate(ctx: Context): Promise<string> {
+    const t = translatorFor(ctx);
+    const now = Date.now();
+    if (ctx.from === undefined) throw new Error('A /start without a sender');
+    if ((await this.#store.status(now)).open) return t('Presence.guestWelcome');
+    await this.#store.wait(ctx.from.id, ctx.from.language_code ?? null, endOfToday(now));
+    return t('Presence.notify.waiting');
+  }
+
+  /** Everyone is tried even if someone fails; then the first failure is reported. */
+  async #tellWaiting(ctx: Context): Promise<void> {
+    const waiting = await this.#store.takeWaiting(Date.now());
+    const results = await Promise.allSettled(
+      waiting.map(({ id, language }) =>
+        tell(ctx.api, id, translatorForLanguage(language ?? undefined)('Presence.notify.opened')),
+      ),
+    );
+    const failure = results.find((result) => result.status === 'rejected');
+    if (failure !== undefined) throw failure.reason;
+  }
+
   async #guestNote(ctx: Context): Promise<string> {
     const { open } = await this.#store.status(Date.now());
     return translatorFor(ctx)(open ? 'Presence.guestWelcome' : 'Presence.guestAsk');
@@ -265,7 +306,7 @@ export class Presence {
     }
     return {
       text: describeToGuest(t, status, await this.#residents.ids()),
-      keyboard: isPrivate ? guestKeyboard(t) : undefined,
+      keyboard: isPrivate ? guestKeyboard(t, status.open) : undefined,
     };
   }
 

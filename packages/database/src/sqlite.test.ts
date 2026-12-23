@@ -37,7 +37,7 @@ it('keeps marks across a restart and does not migrate twice', async () => {
 
 it('has every table as the schema describes it, and strict', () => {
   const database = sqliteDatabase(':memory:', migrations);
-  expect(tables).toHaveLength(7);
+  expect(tables).toHaveLength(8);
   for (const table of tables) {
     const { name, columns } = getTableConfig(table);
     expect(database.all(sql`SELECT strict FROM pragma_table_list WHERE name = ${name}`)).toEqual([

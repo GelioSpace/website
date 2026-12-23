@@ -1,7 +1,7 @@
 import { eq, isNull, lte, notExists } from 'drizzle-orm';
 
 import type { Database } from '@geliospace/database';
-import { opening, presence } from '@geliospace/database/schema';
+import { opening, presence, waiting } from '@geliospace/database/schema';
 
 export interface Person {
   id: number;
@@ -44,9 +44,26 @@ export class PresenceStore {
     await this.#database.delete(opening);
   }
 
+  /** Replaces an earlier wish of the same person. */
+  async wait(id: number, language: string | null, until: number): Promise<void> {
+    await this.#database
+      .insert(waiting)
+      .values({ id, language, until })
+      .onConflictDoUpdate({ target: waiting.id, set: { language, until } });
+  }
+
+  /** Everyone who still waits, removed in the same step: two openings at once tell nobody twice. */
+  async takeWaiting(now: number): Promise<{ id: number; language: string | null }[]> {
+    const taken = await this.#database
+      .delete(waiting)
+      .returning({ id: waiting.id, language: waiting.language, until: waiting.until });
+    return taken.filter(({ until }) => until > now).map(({ id, language }) => ({ id, language }));
+  }
+
   /** Expired marks are deleted, not just hidden: the bot keeps no history of visits. */
   async status(now: number): Promise<Status> {
     await this.#database.delete(presence).where(lte(presence.until, now));
+    await this.#database.delete(waiting).where(lte(waiting.until, now));
     // The last one to leave closes for guests.
     const here = this.#database.select().from(presence).where(eq(presence.state, 'here'));
     await this.#database.delete(opening).where(notExists(here));

@@ -220,3 +220,51 @@ describe('/board', () => {
     expect(board().id).toBe(id);
   });
 });
+
+describe('telling a guest when it opens', () => {
+  const told = () =>
+    tg.messages.filter(({ chatId, text }) => chatId === guest.id && text.startsWith('☀️'));
+
+  it('writes once in private when a resident opens, then forgets the wish', async () => {
+    await tg.say(guest, '/start');
+    expect(await press(guest, 'Сообщить, когда откроют')).toMatchObject({
+      text: 'Напишу вам в личку, когда откроют.',
+    });
+    expect(tg.last(guest)?.text).toMatch(/^Напишу сюда, когда кто-то откроет/);
+    await tg.say(anya, '/open');
+    expect(told()).toHaveLength(1);
+    await tg.say(anya, '/close');
+    await tg.say(anya, '/open');
+    expect(told()).toHaveLength(1);
+  });
+
+  it('sends a stranger to the private chat first', async () => {
+    tg.strangers.add(guest.id);
+    const answer = await press(guest, 'Сообщить, когда откроют');
+    expect(answer).toMatchObject({ url: expect.stringMatching(/\?start=notify$/) as unknown });
+    tg.strangers.delete(guest.id);
+    await tg.say(anya, '/open');
+    expect(told()).toHaveLength(0);
+  });
+
+  it('takes the wish from the link', async () => {
+    expect(await tg.say(guest, '/start notify')).toMatch(/^Напишу сюда/);
+    await tg.say(anya, '/open');
+    expect(told()).toHaveLength(1);
+  });
+
+  it('forgets the wish when the day ends', async () => {
+    await tg.say(guest, '/start notify');
+    vi.setSystemTime(Date.parse('2026-12-20T01:30:00Z')); // 05:30
+    await tg.say(anya, '/open');
+    expect(told()).toHaveLength(0);
+  });
+
+  it('is not offered while it is open', async () => {
+    await tg.say(anya, '/open');
+    const labels = board()
+      .keyboard?.inline_keyboard.flat()
+      .map(({ text }) => text);
+    expect(labels).not.toContain('Сообщить, когда откроют');
+  });
+});

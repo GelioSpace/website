@@ -41,6 +41,14 @@ export const presence = sqliteTable(
   (table) => [check('presence_state', sql`${table.state} in ('here', 'coming')`)],
 );
 
+/** Who asked to be told in private when it opens. Told once, then forgotten; expires with the day. */
+export const waiting = sqliteTable('waiting', {
+  id: integer('user_id').primaryKey(),
+  /** Telegram's language of the person, to tell them in it. */
+  language: text(),
+  until: integer().notNull(),
+});
+
 /** The row exists while guests are welcome. */
 export const opening = sqliteTable('opening', { onlyRow: integer('id').primaryKey() }, (table) => [
   check('opening_one_row', sql`${table.onlyRow} = 1`),

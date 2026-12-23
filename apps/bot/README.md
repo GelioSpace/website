@@ -19,6 +19,9 @@ for people used to those names from other bots.
   appears in the topic where it was asked for.
 - A sticker at the door with `t.me/<bot>?start=here` checks a resident in and tells a guest whether
   anyone is inside.
+- "Tell me when it opens" on the board or in private: the bot writes to that person once, in private,
+  when a resident opens for guests, and forgets the wish. It lasts until 5 in the morning. Someone who
+  has never opened the bot is sent there first, since a bot may not write first.
 - Being there and being open for guests are two different things. Closing for guests checks nobody out,
   and when the last person leaves, it closes by itself.
 - Names are shown only in the residents' chat and to residents in private or in a pop-up. Everyone else

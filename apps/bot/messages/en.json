@@ -46,11 +46,17 @@
       "away": "I'm not there",
       "open": "Guests welcome",
       "close": "Close for guests",
-      "who": "Who's there?"
+      "who": "Who's there?",
+      "notify": "Tell me when it opens"
     },
     "plan": "Plans: {note}.",
     "withNote": "{person}: {note}",
-    "fixPlan": "Not right? Send /coming again or edit your message."
+    "fixPlan": "Not right? Send /coming again or edit your message.",
+    "notify": {
+      "waiting": "I'll write here when someone opens for guests. Today only, until 5 in the morning.",
+      "waitingShort": "I'll write to you in private when it opens.",
+      "opened": "☀️ Geliospace is open for guests, come in. How to get there: /where"
+    }
   },
   "Board": {
     "opened": "☀️ Open for guests. A good reason to drop in.",
