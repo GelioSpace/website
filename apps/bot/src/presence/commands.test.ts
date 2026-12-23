@@ -148,3 +148,11 @@ describe('the sticker at the door', () => {
     expect(tg.last(anya)?.text).toBe('В ангаре:\nАня, примерно до 23:00');
   });
 });
+
+describe('other names for the commands', () => {
+  it('answers to the names people know from other bots', async () => {
+    expect(await tg.say(anya, '/in 22:00')).toContain('до 22:00');
+    expect(await tg.say(bob, '/going 20:30')).toContain('к 20:30');
+    expect(await tg.say(anya, '/out')).toBe('Записано: вас нет.');
+  });
+});

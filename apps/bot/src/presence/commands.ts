@@ -39,7 +39,9 @@ export class Presence {
 
     composer.command('who', (ctx) => this.show(ctx));
 
-    composer.command('here', async (ctx) => {
+    // The other names are ones people know from other bots. They stay out of the menu.
+
+    composer.command(['here', 'in'], async (ctx) => {
       const person = await this.#requireResident(ctx);
       if (person === undefined) return;
       const t = translatorFor(ctx);
@@ -54,7 +56,7 @@ export class Presence {
       await this.#board.sync();
     });
 
-    composer.command('coming', async (ctx) => {
+    composer.command(['coming', 'going'], async (ctx) => {
       const person = personOf(ctx);
       if (person === undefined) return;
       const t = translatorFor(ctx);
@@ -82,7 +84,7 @@ export class Presence {
       await this.#board.sync();
     });
 
-    composer.command('bye', async (ctx) => {
+    composer.command(['bye', 'out'], async (ctx) => {
       const person = personOf(ctx);
       if (person === undefined) return;
       await this.#store.remove(person.id);

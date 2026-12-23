@@ -7,7 +7,8 @@ polling, after the keeper has created the database.
 ## What it does
 
 Everyone can say `/coming` or `/coming 19:00`, `/bye`, and ask `/who`. Residents also have `/here` and
-`/open`, and all of it is on buttons.
+`/open`, and all of it is on buttons. `/in`, `/going` and `/out` work as `/here`, `/coming` and `/bye`,
+for people used to those names from other bots.
 
 - Superadmins are the Telegram ids in `SUPERADMIN_IDS`. They keep the list of residents with
   `/residents` in private. The list lives in the database, and the residents' chat follows it.
