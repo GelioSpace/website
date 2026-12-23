@@ -29,6 +29,7 @@ it('keeps marks across a restart and does not migrate twice', async () => {
     state: 'here',
     arrivesAt: null,
     until: 1,
+    note: 'паять',
   } as const;
   await sqliteDatabase(path, migrations).insert(schema.presence).values(mark);
   expect(await sqliteDatabase(path, migrations).select().from(schema.presence)).toEqual([mark]);
@@ -58,9 +59,9 @@ it('has every table as the schema describes it, and strict', () => {
 });
 
 it.each([
-  sql`INSERT INTO presence VALUES (1, 'a', 'gone', NULL, 1)`,
-  sql`INSERT INTO presence VALUES (1, 'a', 'here', NULL, 'soon')`,
-  sql`INSERT INTO presence VALUES (1, NULL, 'here', NULL, 1)`,
+  sql`INSERT INTO presence VALUES (1, 'a', 'gone', NULL, 1, NULL)`,
+  sql`INSERT INTO presence VALUES (1, 'a', 'here', NULL, 'soon', NULL)`,
+  sql`INSERT INTO presence VALUES (1, NULL, 'here', NULL, 1, NULL)`,
   sql`INSERT INTO opening VALUES (2)`,
 ])('refuses rows that the types do not allow (%#)', (statement) => {
   expect(() => sqliteDatabase(':memory:', migrations).run(statement)).toThrow();

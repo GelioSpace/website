@@ -4,6 +4,7 @@ import type { Board } from '../board/board.ts';
 import { translatorFor } from '../messages.ts';
 import type { Residents } from '../residents/store.ts';
 import type { Person, PresenceStore, Status } from './store.ts';
+import { readPlan, tooFar } from './plan/read.ts';
 import { endOfToday, formatTime, furthestHours, nextTime } from './time.ts';
 import {
   buttons,
@@ -51,7 +52,7 @@ export class Presence {
         await ctx.reply(t('Presence.hereUsage', { hours: defaultHours, furthest: furthestHours }));
         return;
       }
-      await this.#store.mark({ ...person, state: 'here', arrivesAt: null, until });
+      await this.#store.mark({ ...person, state: 'here', arrivesAt: null, until, note: null });
       await ctx.reply(t('Presence.here', { time: formatTime(until) }));
       await this.#board.sync();
     });
@@ -59,27 +60,10 @@ export class Presence {
     composer.command(['coming', 'going'], async (ctx) => {
       const person = personOf(ctx);
       if (person === undefined) return;
-      const t = translatorFor(ctx);
       if (ctx.match === '') {
         await ctx.reply(await this.#comeToday(ctx, person));
       } else {
-        const arrivesAt = nextTime(ctx.match, Date.now());
-        if (arrivesAt === undefined) {
-          await ctx.reply(t('Presence.comingUsage', { furthest: furthestHours }));
-          return;
-        }
-        await this.#store.mark({
-          ...person,
-          state: 'coming',
-          arrivesAt,
-          until: arrivesAt + latenessHours * hour,
-        });
-        await ctx.reply(
-          [
-            t('Presence.coming', { time: formatTime(arrivesAt) }),
-            ...((await this.#residents.has(person.id)) ? [] : [await this.#guestNote(ctx)]),
-          ].join(' '),
-        );
+        await ctx.reply(await this.#plan(ctx, person, ctx.match));
       }
       await this.#board.sync();
     });
@@ -163,7 +147,7 @@ export class Presence {
       now + defaultHours * hour,
       here.find(({ id }) => id === person.id)?.until ?? 0,
     );
-    await this.#store.mark({ ...person, state: 'here', arrivesAt: null, until });
+    await this.#store.mark({ ...person, state: 'here', arrivesAt: null, until, note: null });
     return translatorFor(ctx)('Presence.here', { time: formatTime(until) });
   }
 
@@ -179,10 +163,40 @@ export class Presence {
         state: 'coming',
         arrivesAt: null,
         until: endOfToday(now),
+        note: null,
       });
     }
     if (await this.#residents.has(person.id)) return t('Presence.today');
     return `${t('Presence.today')} ${await this.#guestNote(ctx)}`;
+  }
+
+  /** "/coming к 21 паять": the time and the note are both optional, and both are kept. */
+  async #plan(ctx: Context, person: Person, text: string): Promise<string> {
+    const t = translatorFor(ctx);
+    const now = Date.now();
+    const plan = readPlan(text, now);
+    // "/coming 25:00" names neither a time nor a reason.
+    if (plan === tooFar || (plan.arrivesAt === undefined && plan.note === undefined))
+      return t('Presence.comingUsage', { furthest: furthestHours });
+    const { coming } = await this.#store.status(now);
+    const before = coming.find(({ id }) => id === person.id);
+    // "/coming паять" after "/coming 19:00" adds what for, it does not forget when.
+    const arrivesAt = plan.arrivesAt ?? before?.arrivesAt ?? null;
+    const note = plan.note ?? (plan.arrivesAt === undefined ? null : (before?.note ?? null));
+    await this.#store.mark({
+      ...person,
+      state: 'coming',
+      arrivesAt,
+      until: arrivesAt === null ? endOfToday(now) : arrivesAt + latenessHours * hour,
+      note,
+    });
+    return [
+      arrivesAt === null
+        ? t('Presence.today')
+        : t('Presence.coming', { time: formatTime(arrivesAt) }),
+      ...(note === null ? [] : [t('Presence.plan', { note })]),
+      ...((await this.#residents.has(person.id)) ? [] : [await this.#guestNote(ctx)]),
+    ].join(' ');
   }
 
   async #guestNote(ctx: Context): Promise<string> {

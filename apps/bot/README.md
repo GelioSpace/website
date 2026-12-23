@@ -6,7 +6,9 @@ polling, after the keeper has created the database.
 
 ## What it does
 
-Everyone can say `/coming` or `/coming 19:00`, `/bye`, and ask `/who`. Residents also have `/here` and
+Everyone can say `/coming`, `/bye`, and ask `/who`. `/coming` takes a time the way people write it
+(`к 8`, `после 21`, `через час`, `by 9pm`, `8-ին`) and what they come for: `/coming к 21 паять`. The
+words for each language are in `src/presence/plan/`. Residents also have `/here` and
 `/open`, and all of it is on buttons. `/in`, `/going` and `/out` work as `/here`, `/coming` and `/bye`,
 for people used to those names from other bots.
 
@@ -21,7 +23,8 @@ for people used to those names from other bots.
   and when the last person leaves, it closes by itself.
 - Names are shown only in the residents' chat and to residents in private or in a pop-up. Everyone else
   learns how many are coming, whether somebody is there, and the earliest time a resident named, so a
-  guest knows when to set off. A guest's own time is left out: a guest at the gate lets nobody in. How
+  guest knows when to set off, with up to three residents' reasons. A guest's own time and words are left
+  out: a guest at the gate lets nobody in, and anyone could write anything onto the pinned message. How
   long somebody stays is not shown.
 - Nobody is tracked: people check in themselves, marks expire, expired marks are deleted.
 

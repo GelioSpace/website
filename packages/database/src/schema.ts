@@ -35,6 +35,8 @@ export const presence = sqliteTable(
     arrivesAt: integer('arrives_at'),
     /** When the mark expires by itself. People forget to say they have left. */
     until: integer().notNull(),
+    /** What the person is coming for, in their words: "паять". Empty if they did not say. */
+    note: text(),
   },
   (table) => [check('presence_state', sql`${table.state} in ('here', 'coming')`)],
 );

@@ -27,10 +27,20 @@ export function describeInPublic(
   const now = open ? 'open' : here.length > 0 ? 'somebody' : 'nobody';
   // Marks come sorted by the time named, the ones without a time last.
   const first = coming.find(({ id, arrivesAt }) => arrivesAt !== null && residentIds.has(id));
-  return [t(`Presence.public.${now}`), ...describeComing(t, coming.length, first?.arrivesAt)].join(
-    '\n',
-  );
+  // Guests' notes stay off the pinned message: anyone could write anything onto it.
+  const notes = coming
+    .filter(({ id, note }) => note !== null && residentIds.has(id))
+    .map(({ note }) => note)
+    .slice(0, shownNotes);
+  return [
+    t(`Presence.public.${now}`),
+    ...describeComing(t, coming.length, first?.arrivesAt),
+    ...(notes.length > 0 ? [t('Presence.public.plans', { notes: notes.join('; ') })] : []),
+  ].join('\n');
 }
+
+/** More than this and the pinned message stops being a glance. */
+const shownNotes = 3;
 
 function describeComing(t: Translator, count: number, firstAt: number | null | undefined) {
   if (count === 0) return [];
@@ -73,14 +83,18 @@ export function describeToResident(
       ? [
           [
             t('Presence.listComing'),
-            ...coming.map((mark) =>
-              mark.arrivesAt === null
-                ? nameOf(mark)
-                : t('Presence.personComing', {
-                    name: nameOf(mark),
-                    time: formatTime(mark.arrivesAt),
-                  }),
-            ),
+            ...coming.map((mark) => {
+              const person =
+                mark.arrivesAt === null
+                  ? nameOf(mark)
+                  : t('Presence.personComing', {
+                      name: nameOf(mark),
+                      time: formatTime(mark.arrivesAt),
+                    });
+              return mark.note === null
+                ? person
+                : t('Presence.withNote', { person, note: mark.note });
+            }),
           ],
         ]
       : []),

@@ -62,6 +62,18 @@ describe('the board', () => {
     expect(board().text).toMatch(/Сегодня собираются: 3, первый к 21:00$/);
   });
 
+  it('shows what residents come for, but not what guests write', async () => {
+    await tg.say(anya, '/coming к 21 паять');
+    await tg.say(guest, '/coming к 20 купить что-нибудь');
+    expect(board().text).toMatch(/Сегодня собираются: 2, первый к 21:00\nПланы: паять$/);
+  });
+
+  it('keeps the time when a reason comes later', async () => {
+    await tg.say(anya, '/coming 21:00');
+    await tg.say(anya, '/coming паять');
+    expect((await press(bob, 'Кто там?')).text).toContain('Аня, к 21:00: паять');
+  });
+
   it('follows what people tell the bot in private', async () => {
     await tg.say(anya, '/here');
     expect(board().text).toMatch(/^Сейчас в ангаре кто-то есть/);
