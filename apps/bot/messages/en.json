@@ -49,7 +49,8 @@
       "who": "Who's there?"
     },
     "plan": "Plans: {note}.",
-    "withNote": "{person}: {note}"
+    "withNote": "{person}: {note}",
+    "fixPlan": "Not right? Send /coming again or edit your message."
   },
   "Board": {
     "opened": "☀️ Open for guests. A good reason to drop in.",

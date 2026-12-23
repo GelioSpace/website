@@ -156,3 +156,24 @@ describe('other names for the commands', () => {
     expect(await tg.say(anya, '/out')).toBe('Записано: вас нет.');
   });
 });
+
+describe('fixing a plan', () => {
+  it('says how to fix it', async () => {
+    expect(await tg.say(anya, '/coming к 8 паять')).toMatch(/Не так\? Напишите \/coming ещё раз/);
+  });
+
+  it('follows an edited message as if it were said again', async () => {
+    await tg.say(anya, '/coming к 8 паять');
+    expect(await tg.edit(anya, '/coming к 9 паять')).toMatch(/^Записано: вы будете к 21:00\./);
+    expect(await marks()).toMatchObject([{ id: anya.id, note: 'паять' }]);
+    expect(await marks()).toHaveLength(1);
+  });
+
+  it('leaves alone an edited message that is not a plan', async () => {
+    await tg.say(anya, '/coming к 8');
+    const before = tg.messages.length;
+    await tg.edit(anya, 'просто текст');
+    await tg.edit(anya, '/coming@SomeOtherBot к 9');
+    expect(tg.messages).toHaveLength(before);
+  });
+});

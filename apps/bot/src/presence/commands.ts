@@ -68,6 +68,31 @@ export class Presence {
       await this.#board.sync();
     });
 
+    // Telegram's "Edit" is how people fix a typo, but commands only see new messages.
+    composer.on('edited_message:text', async (ctx, next) => {
+      const edited = /^\/(?:coming|going)(?:@(?<bot>\w+))?(?:\s+(?<text>[\s\S]*))?$/u.exec(
+        ctx.editedMessage.text,
+      );
+      const person = personOf(ctx);
+      const bot = edited?.groups?.['bot'];
+      if (
+        edited === null ||
+        person === undefined ||
+        (bot !== undefined && bot !== ctx.me.username)
+      ) {
+        await next();
+        return;
+      }
+      const text = edited.groups?.['text']?.trim() ?? '';
+      await ctx.reply(
+        text === '' ? await this.#comeToday(ctx, person) : await this.#plan(ctx, person, text),
+        {
+          reply_parameters: { message_id: ctx.editedMessage.message_id },
+        },
+      );
+      await this.#board.sync();
+    });
+
     composer.command(['bye', 'out'], async (ctx) => {
       const person = personOf(ctx);
       if (person === undefined) return;
@@ -190,13 +215,15 @@ export class Presence {
       until: arrivesAt === null ? endOfToday(now) : arrivesAt + latenessHours * hour,
       note,
     });
-    return [
-      arrivesAt === null
-        ? t('Presence.today')
-        : t('Presence.coming', { time: formatTime(arrivesAt) }),
-      ...(note === null ? [] : [t('Presence.plan', { note })]),
-      ...((await this.#residents.has(person.id)) ? [] : [await this.#guestNote(ctx)]),
-    ].join(' ');
+    return (
+      [
+        arrivesAt === null
+          ? t('Presence.today')
+          : t('Presence.coming', { time: formatTime(arrivesAt) }),
+        ...(note === null ? [] : [t('Presence.plan', { note })]),
+        ...((await this.#residents.has(person.id)) ? [] : [await this.#guestNote(ctx)]),
+      ].join(' ') + `\n${t('Presence.fixPlan')}`
+    );
   }
 
   async #guestNote(ctx: Context): Promise<string> {

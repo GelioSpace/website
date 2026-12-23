@@ -125,21 +125,30 @@ export function telegram() {
   });
   const last = (chat: { id: number }) => messages.findLast(({ chatId }) => chatId === chat.id);
 
-  const say = async (from: User, text: string, chat: Chat = privately(from), extra = {}) => {
+  const written = (from: User, chat: Chat, messageId: number, text: string) => {
     const [command = ''] = text.split(' ');
-    await update({
-      message: {
-        message_id: ++lastId,
-        date: 0,
-        chat,
-        from,
-        text,
-        ...(text.startsWith('/')
-          ? { entities: [{ type: 'bot_command', offset: 0, length: command.length }] }
-          : {}),
-        ...extra,
-      },
-    });
+    return {
+      message_id: messageId,
+      date: 0,
+      chat,
+      from,
+      text,
+      ...(text.startsWith('/')
+        ? { entities: [{ type: 'bot_command', offset: 0, length: command.length }] }
+        : {}),
+    };
+  };
+  let lastSaid = 0;
+
+  const say = async (from: User, text: string, chat: Chat = privately(from), extra = {}) => {
+    lastSaid = ++lastId;
+    await update({ message: { ...written(from, chat, lastSaid, text), ...extra } });
+    return last(chat)?.text;
+  };
+
+  /** Edits the last message somebody said, as Telegram's "Edit" does. */
+  const edit = async (from: User, text: string, chat: Chat = privately(from)) => {
+    await update({ edited_message: { ...written(from, chat, lastSaid, text), edit_date: 1 } });
     return last(chat)?.text;
   };
 
@@ -154,6 +163,7 @@ export function telegram() {
     strangers,
     last,
     say,
+    edit,
     demote: () => (rights = undefined),
     service: (from: User, chat: Chat, content: object) =>
       update({ message: { message_id: ++lastId, date: 0, chat, from, ...content } }),
