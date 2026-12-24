@@ -98,6 +98,32 @@ echo COMPOSE_PROFILES=bot >> .env
 
 Then set it up in Telegram, see [apps/bot](../apps/bot/README.md#what-it-does).
 
+### The app
+
+The bot also has an app that opens inside Telegram. The bot hands it out itself, so it needs an address of
+its own, with HTTPS:
+
+1. Point `app.gelio.space` at the server in DNS.
+2. If `compose.yaml` on the server has no `APP_PORT` in it yet, copy the new one, see
+   [Updating](#updating).
+3. Add the part for `app.gelio.space` from [Caddyfile](Caddyfile) to the server's Caddyfile and reload
+   Caddy.
+4. Tell the bot its address and check:
+
+   ```sh
+   cd /srv/geliospace
+   echo APP_URL=https://app.gelio.space >> bot.env
+   ./update.sh
+   curl -sI https://app.gelio.space | head -1   # HTTP/2 200
+   ```
+
+   The button "Open the app" is now in private chats with the bot.
+
+5. For the button on the board, which has to work in a group: in @BotFather set up the bot's
+   Main Mini App with the same address. Then `docker compose restart bot`, because the
+   bot asks Telegram about itself only when it starts. The button comes with the next change on the board,
+   or at once with `/board`.
+
 ## All settings
 
 Paths are inside `/srv/geliospace`.
@@ -106,10 +132,12 @@ Paths are inside `/srv/geliospace`.
 | ------------------ | -------------------------------- | -------------------------------------------- |
 | `BOT_TOKEN`        | file `secrets/bot/bot_token`     | Secret. From @BotFather                      |
 | `SUPERADMIN_IDS`   | `bot.env`                        | Telegram ids, separated by commas            |
+| `APP_URL`          | `bot.env`                        | The app's address, with `https://`           |
 | `HASS_HOST`        | `keeper.env`                     | Home Assistant's address, without `https://` |
 | `HASS_TOKEN`       | file `secrets/keeper/hass_token` | Secret. Token of the user `website`          |
 | `COMPOSE_PROFILES` | `.env`                           | `bot` turns the bot on                       |
 | `WEB_PORT`         | `.env`                           | Only if port 3000 is taken                   |
+| `APP_PORT`         | `.env`                           | Only if port 3010 is taken                   |
 | GitHub token       | `docker login`                   | Secret. Only while the images are private    |
 | `SITE_URL`         | GitHub, repository variables     | The website's address, after the launch      |
 

@@ -4,6 +4,8 @@
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
   // Made and migrated with the keeper, see the README.
+  // The built app. The worker hands it out itself, to put the headers on. Served once APP_URL is set.
+  "assets": { "directory": "../miniapp/dist", "binding": "ASSETS", "run_worker_first": true },
   "d1_databases": [{ "binding": "DB", "database_name": "geliospace" }],
   // Marks expire by themselves, and the pinned message has to follow.
   "triggers": { "crons": ["* * * * *"] },

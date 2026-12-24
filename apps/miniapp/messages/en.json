@@ -1,0 +1,70 @@
+{
+  "App": {
+    "status": {
+      "open": "Open for guests",
+      "openHint": "Come in.",
+      "openedBy": "Since {time} ({name}).",
+      "somebody": "Someone is in the hangar",
+      "somebodyHint": "But it isn't open for guests. If you'd like to come, ask in the chat.",
+      "nobody": "Nobody has checked in at the hangar",
+      "nobodyHint": "If you'd like to come, ask in the chat."
+    },
+    "mine": {
+      "here": "You're in the hangar until {time}",
+      "at": "You'll be there at {time}",
+      "today": "You're coming today",
+      "until": "Leaving at",
+      "save": "Save",
+      "leave": "Remove my mark"
+    },
+    "plan": {
+      "title": "Thinking of coming?",
+      "change": "Change your plans",
+      "time": "At what time",
+      "timeHint": "If you don't know, leave it empty.",
+      "note": "What for",
+      "noteExample": "to solder",
+      "submit": "Coming today",
+      "save": "Save",
+      "notArranged": "That's not an arrangement yet: ask in the chat whether anyone will be there."
+    },
+    "resident": {
+      "here": "I'm in the hangar",
+      "open": "Open for guests",
+      "close": "Close for guests"
+    },
+    "people": {
+      "here": "In the hangar",
+      "coming": "Coming",
+      "guest": "guest",
+      "until": "until {time}",
+      "at": "at {time}",
+      "count": "Coming today: {count}",
+      "countFrom": "Coming today: {count}, the first by {time}",
+      "plans": "Plans: {notes}"
+    },
+    "notify": {
+      "ask": "Tell me when it opens",
+      "waiting": "The bot will write to you when it opens."
+    },
+    "visit": {
+      "title": "When to come",
+      "chat": "Open the chat"
+    },
+    "failure": {
+      "unauthorized": "The app has been open for too long. Close it and open it again.",
+      "residents_only": "This is for residents.",
+      "time": "That time has just passed, or it is more than 18 hours ahead.",
+      "write_access": "Unless you let the bot write to you, it can't tell you when it opens.",
+      "bad_request": "The bot didn't understand. Close the app and open it again.",
+      "internal": "Something broke in the bot. Try again a little later.",
+      "network": "No connection. Try again."
+    },
+    "retry": "Try again",
+    "loading": "Loading…",
+    "outside": {
+      "title": "Open it from Telegram",
+      "text": "This app knows you through Telegram, so it doesn't work in an ordinary browser. Send /start to the bot and press \"Open the app\"."
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { longestNote } from '@geliospace/miniapp/contract';
+
 import { furthestHours, nextTime } from '../time.ts';
 import { english } from './en.ts';
 import { armenian } from './hy.ts';
@@ -176,9 +178,8 @@ function roundUp(time: number): number {
   return Math.ceil(time / step) * step;
 }
 
-const longestNote = 60;
-
-function noteOf(text: string): string | undefined {
+/** What for, tidied up and short enough for the board. Nothing if there is not one letter in it. */
+export function noteOf(text: string): string | undefined {
   const note = text
     .replace(/\s+/gu, ' ')
     .replace(/ ([,.;:!?)])/gu, '$1')

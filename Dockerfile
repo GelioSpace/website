@@ -53,9 +53,11 @@ CMD ["apps/keeper/dist/main.js"]
 # Keeps the migrations only to check that the keeper has applied them. The stickers are for /qr.
 FROM runtime AS bot
 COPY --from=build /repo/apps/bot/dist/polling.js ./apps/bot/dist/
+COPY --from=build /repo/apps/miniapp/dist ./apps/miniapp/dist
 COPY --from=build /repo/apps/bot/stickers/layout.json /repo/apps/bot/stickers/*.pdf /repo/apps/bot/stickers/*.png ./apps/bot/stickers/
 COPY --from=build /repo/packages/database/migrations ./packages/database/migrations
 VOLUME /data
+EXPOSE 3010
 ARG COMMIT=unknown
 LABEL org.opencontainers.image.revision=$COMMIT
 CMD ["apps/bot/dist/polling.js"]
