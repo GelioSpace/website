@@ -170,6 +170,29 @@ Check the services and database before re-enabling the timer.
   `main` goes live as usual, so revert the bad change first. The database is not rolled back, so a
   migration must keep the previous release working.
 
+## Updating
+
+The apps update by themselves after a push to `main`, see above. Two cases need a person.
+
+**`compose.yaml` or `update.sh` has changed.** A push does not change them on the server. Wait until the
+`release` job is green, so that the images the new files name exist. Then, in an up-to-date clone:
+
+```sh
+scp compose.yaml deploy/update.sh root@<server>:/srv/geliospace/
+ssh root@<server> 'cd /srv/geliospace && docker compose config --quiet && ./update.sh'
+```
+
+`docker compose config` stops there if the new file has a mistake. The settings, secrets and database stay
+as they are.
+
+**The server builds from a clone**, as in [Without GitHub](#without-github). Nothing updates it by itself.
+In the clone:
+
+```sh
+git pull --ff-only
+docker compose up -d --build   # with the bot: docker compose --profile bot up -d --build
+```
+
 ## When something is wrong
 
 ```sh
