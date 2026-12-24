@@ -22,6 +22,8 @@ export default defineConfig(
     rules: {
       // Numbers are fine to interpolate; the default also rejects them.
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      // A cast tells the compiler to stop checking. Parse unknown data with a schema or narrow it.
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
     },
   },
   {

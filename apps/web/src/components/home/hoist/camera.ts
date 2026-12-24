@@ -57,10 +57,9 @@ const nearest = 0.2;
 
 /** A place as the camera sees it. */
 export function fromCamera({ along, side, down }: Place): Vector {
-  return start.map(
-    (value, axis) =>
-      value - along * at(towardsWall, axis) + side * at(right, axis) - down * at(up, axis),
-  ) as Vector;
+  const component = (axis: number) =>
+    at(start, axis) - along * at(towardsWall, axis) + side * at(right, axis) - down * at(up, axis);
+  return [component(0), component(1), component(2)];
 }
 
 /** Where in the photo a place is seen. */
@@ -79,9 +78,8 @@ export function projectVector([x, y, z]: Vector): Projection {
 
 /** The place seen at this point of the photo, so many metres into the picture, or beside it. */
 export function placeAt(point: Point, depth: number, moved: Vector = [0, 0, 0]): Place {
-  const [x, y, z] = scale(ray(point), depth).map(
-    (value, axis) => value + at(moved, axis),
-  ) as Vector;
+  const [seenX, seenY, seenZ] = scale(ray(point), depth);
+  const [x, y, z] = [seenX + moved[0], seenY + moved[1], seenZ + moved[2]];
   const away: Vector = [x - start[0], y - start[1], z - start[2]];
   return { along: -dot(away, towardsWall), side: dot(away, right), down: -dot(away, up) };
 }

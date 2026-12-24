@@ -9,8 +9,10 @@ const part = { from: -1.6, to: 1.2 };
  */
 export function Beam() {
   const { side, half, bottom, top } = beam;
-  const edge = (z: number, height: number) =>
-    [part.from, part.to].map((x) => seenInPhoto([x, height, z])) as [Seen, Seen];
+  const edge = (z: number, height: number): [Seen, Seen] => [
+    seenInPhoto([part.from, height, z]),
+    seenInPhoto([part.to, height, z]),
+  ];
   const [left, right, upper] = [
     edge(side - half, bottom),
     edge(side + half, bottom),

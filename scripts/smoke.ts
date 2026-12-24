@@ -87,7 +87,9 @@ assert.match(await space.text(), /"api_compatibility":\["15"\]/);
 const now = await get('/now.json');
 assert.ok(now.status === 200 || now.status === 204, `/now.json: ${now.status}`);
 if (now.status === 200) {
-  const { open, temperature, ...rest } = (await now.json()) as Record<string, unknown>;
+  const body: unknown = await now.json();
+  assert.ok(isRecord(body), '/now.json is not an object');
+  const { open, temperature, ...rest } = body;
   assert.equal(typeof open, 'boolean');
   assert.equal(typeof temperature, 'object');
   assert.deepEqual(rest, {});
@@ -101,3 +103,8 @@ assert.ok(assets.size > 0, 'no static assets on the page');
 for (const asset of assets) assert.equal((await get(asset)).status, 200, asset);
 
 process.stdout.write(`ok ${base} (${assets.size} assets)\n`);
+
+// The image job runs this with Node alone, without the workspace's packages, so no zod here.
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
