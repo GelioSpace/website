@@ -7,7 +7,7 @@ import { report } from '@geliospace/service/report';
 import { requireSecret } from '@geliospace/service/secret';
 
 import { createBot } from './bot.ts';
-import { publishCommands } from './commands.ts';
+import { publishProfile } from './commands.ts';
 import { parseSuperadmins } from './env.ts';
 
 // The same place seen from src/ and from dist/, in the repository and in the container.
@@ -16,7 +16,7 @@ const token = requireSecret('BOT_TOKEN');
 const superadmins = parseSuperadmins(requireEnv('SUPERADMIN_IDS'));
 // The keeper migrates the file. The bot starts once it has every table this version knows.
 const database = await currentSqliteDatabase(requireEnv('DATABASE_PATH'), migrations);
-const { bot, everyMinute } = createBot({ token, superadmins, database });
+const { bot, everyMinute, publishMenus } = createBot({ token, superadmins, database });
 
 // Without this, one failed reply, say to someone who has blocked the bot, stops it for everybody.
 // Only the cause is written down: the context around it holds the token and the message.
@@ -39,5 +39,6 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 }
 
 // Telegram refuses polling while a webhook is set, and start() removes the webhook.
-await publishCommands(bot.api);
+await publishProfile(bot.api);
+await publishMenus();
 await bot.start();

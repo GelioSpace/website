@@ -70,4 +70,20 @@ describe('bot', () => {
     await tg.say(boss, '/start', publicChat);
     expect(tg.last(publicChat)?.text).not.toContain('/residents');
   });
+
+  it.each(['привет', '/hello'])('answers "%s" in private with the buttons', async (text) => {
+    expect(await tg.say(guest, text)).toMatch(/^Я понимаю кнопки и команды[^]*\/help/);
+    expect(
+      tg
+        .last(guest)
+        ?.keyboard?.inline_keyboard.flat()
+        .map((button) => button.text),
+    ).toContain('Зайду сегодня');
+  });
+
+  it('keeps quiet about other talk in a group', async () => {
+    await tg.say(guest, 'привет', publicChat);
+    await tg.say(guest, '/hello', publicChat);
+    expect(tg.messages).toEqual([]);
+  });
 });

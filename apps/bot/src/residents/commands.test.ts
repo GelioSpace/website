@@ -32,6 +32,12 @@ const choose = (from: typeof boss, ...people: (typeof boss)[]) =>
     },
   });
 const link = () => tg.say(boss, '/link', residentsChat);
+const menuMethods = (userId: number) =>
+  tg.calls
+    .filter(
+      ({ payload }) => (payload['scope'] as { chat_id?: number } | undefined)?.chat_id === userId,
+    )
+    .map(({ method }) => method);
 
 describe('adding', () => {
   it('sends the new resident a link and tells the other superadmin', async () => {
@@ -47,6 +53,7 @@ describe('adding', () => {
       { chat_id: residentsChat.id, member_limit: 1 },
     );
     expect(await tg.say(anya, '/here')).toMatch(/^Записано/);
+    expect(menuMethods(anya.id)).toEqual(['setMyCommands', 'setMyCommands', 'setMyCommands']);
   });
 
   it('gives the superadmin the link when the bot may not write first', async () => {
@@ -104,6 +111,11 @@ describe('removing', () => {
     expect(tg.calls.some(({ method }) => method === 'revokeChatInviteLink')).toBe(true);
     expect(await tg.say(guest, '/who')).toMatch(/^Никто не отметился/);
     expect(await tg.say(anya, '/here')).toMatch(/^Это для резидентов/);
+    expect(menuMethods(anya.id).slice(-3)).toEqual([
+      'deleteMyCommands',
+      'deleteMyCommands',
+      'deleteMyCommands',
+    ]);
   });
 
   it('says so when Telegram does not let the bot remove the person from the chat', async () => {

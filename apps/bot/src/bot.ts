@@ -4,6 +4,7 @@ import { Bot } from 'grammy';
 import { Board } from './board/board.ts';
 import { boardCommands } from './board/commands.ts';
 import { BoardStore } from './board/store.ts';
+import { publishMenu } from './commands.ts';
 import type { Database } from '@geliospace/database';
 import { translatorFor, translatorForLanguage } from './messages.ts';
 import { personOf, Presence } from './presence/commands.ts';
@@ -23,6 +24,8 @@ export interface GeliospaceBot {
   bot: Bot;
   /** Marks expire by themselves, so the pinned message has to be looked at about once a minute. */
   everyMinute: () => Promise<void>;
+  /** Gives every resident and superadmin their own menu, for when the list changed while the bot was off. */
+  publishMenus: () => Promise<void>;
 }
 
 /** The bot itself. How updates reach it (polling or webhook) is up to the entry point. */
@@ -58,6 +61,9 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
       return;
     }
     const isPrivate = ctx.chat.type === 'private';
+    if (isPrivate && person !== undefined) {
+      await publishMenu(ctx.api, person.id, await residents.roleOf(person.id));
+    }
     await ctx.reply(
       [
         t('Bot.start', { chat: links.chat }),
@@ -108,12 +114,23 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
     residentsCommands(residents, membership),
   );
 
+  // Anything else in private, a greeting or a command the bot does not know, gets the buttons instead of
+  // silence. In a group the bot keeps quiet, since most of what is written there is not for it.
+  bot.chatType('private').on('message', async (ctx) => {
+    await presence.show(ctx, translatorFor(ctx)('Bot.unknown'));
+  });
+
   return {
     bot,
     everyMinute: async () => {
       await board.sync();
       await presence.askWhoIsLeaving(bot.api);
       await board.remindOnSunday(Date.now());
+    },
+    publishMenus: async () => {
+      for (const id of await residents.ids()) {
+        await publishMenu(bot.api, id, await residents.roleOf(id));
+      }
     },
   };
 }

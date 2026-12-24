@@ -39,7 +39,7 @@ interface Call {
 /** The bot together with a Telegram that remembers messages, so that a test can tell a whole story. */
 export function telegram() {
   const database = sqliteDatabase(':memory:', migrations);
-  const { bot, everyMinute } = createBot({
+  const { bot, everyMinute, publishMenus } = createBot({
     token: '1:test',
     superadmins: [boss.id, deputy.id],
     database,
@@ -87,6 +87,10 @@ export function telegram() {
       return refuse(400, 'Bad Request: member not found');
     }
     calls.push({ method, payload });
+    const scope = payload['scope'] as { chat_id?: number } | undefined;
+    if (scope?.chat_id !== undefined && strangers.has(scope.chat_id)) {
+      return refuse(400, 'Bad Request: chat not found');
+    }
     if (method === 'sendMessage') {
       if (strangers.has(chatId)) {
         return refuse(403, "Forbidden: bot can't initiate conversation with a user");
@@ -153,8 +157,10 @@ export function telegram() {
   };
 
   return {
+    api: bot.api,
     database,
     everyMinute,
+    publishMenus,
     messages,
     calls,
     pinned,

@@ -17,7 +17,7 @@ export async function tell(
   }
 }
 
-function isUnreachable({ error_code: code, description }: GrammyError): boolean {
+export function isUnreachable({ error_code: code, description }: GrammyError): boolean {
   return code === 403 || /chat not found/i.test(description);
 }
 

@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import type { Database } from '@geliospace/database';
 import { resident, residentRequest, residentsChat } from '@geliospace/database/schema';
 import type { Person } from '../presence/store.ts';
+import type { Role } from '../commands.ts';
 
 /** Who counts as a resident. The residents' chat follows this list, not the other way round. */
 export class Residents {
@@ -17,6 +18,11 @@ export class Residents {
 
   isSuperadmin(id: number | undefined): boolean {
     return id !== undefined && this.superadmins.includes(id);
+  }
+
+  async roleOf(id: number): Promise<Role> {
+    if (this.isSuperadmin(id)) return 'superadmin';
+    return (await this.has(id)) ? 'resident' : 'guest';
   }
 
   async has(id: number | undefined): Promise<boolean> {

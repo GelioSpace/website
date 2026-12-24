@@ -191,9 +191,12 @@ export class Presence {
   }
 
   /** Answers with who is there, as much of it as this person and this chat may see. */
-  async show(ctx: Context): Promise<void> {
+  /** Who is there, with the buttons where they belong. A lead line goes above it. */
+  async show(ctx: Context, lead?: string): Promise<void> {
     const { text, keyboard } = await this.#view(ctx);
-    await ctx.reply(text, keyboard === undefined ? {} : { reply_markup: keyboard });
+    await ctx.reply(lead === undefined ? text : `${lead}\n\n${text}`, {
+      ...(keyboard === undefined ? {} : { reply_markup: keyboard }),
+    });
   }
 
   /** Marks a resident as being there. A second time must not shorten a stay announced earlier. */

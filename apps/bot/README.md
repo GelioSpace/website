@@ -12,6 +12,11 @@ words for each language are in `src/presence/plan/`. Residents also have `/here`
 `/open`, and all of it is on buttons. `/in`, `/going` and `/out` work as `/here`, `/coming` and `/bye`,
 for people used to those names from other bots.
 
+On start the bot publishes its description and the common command menu in every language. A resident or
+superadmin gets their own menu in private, with `/here`, `/open` and `/close` (and `/residents`), when
+they open the bot, when they are added, and at every start. Anything the bot does not understand in
+private is answered with the buttons; in a group it keeps quiet.
+
 - Superadmins are the Telegram ids in `SUPERADMIN_IDS`. They keep the list of residents with
   `/residents` in private. The list lives in the database, and the residents' chat follows it.
 - To set the bot up, a superadmin makes it an administrator and writes `/board` in the public chat (right

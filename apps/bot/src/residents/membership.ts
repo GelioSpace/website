@@ -2,6 +2,7 @@ import { report } from '@geliospace/service/report';
 import { GrammyError, InlineKeyboard, type Api } from 'grammy';
 
 import type { Board } from '../board/board.ts';
+import { publishMenu } from '../commands.ts';
 import { translator, type Translator } from '../messages.ts';
 import type { Person, PresenceStore } from '../presence/store.ts';
 import { isInChat, tell } from '../telegram.ts';
@@ -30,6 +31,8 @@ export class Membership {
   async add(t: Translator, person: Person, superadmin: Person): Promise<string> {
     const { name } = person;
     if (!(await this.#residents.add(person))) return t('Residents.already', { name });
+    // Someone who has never opened the bot gets the menu the first time they do.
+    await publishMenu(this.#api, person.id, 'resident');
     const told = await this.#tellOthers(
       superadmin,
       russian('Residents.addedBy', { name, superadmin: superadmin.name }),
@@ -61,6 +64,7 @@ export class Membership {
     if (removed === undefined) return t('Residents.alreadyRemoved');
     const { name, inviteLink } = removed;
     await this.#presence.remove(id);
+    await publishMenu(this.#api, id, 'guest');
     await this.#board.sync();
     const isOut = await this.#expel(id, inviteLink);
     const told = await this.#tellOthers(

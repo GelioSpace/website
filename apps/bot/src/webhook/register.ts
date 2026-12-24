@@ -3,9 +3,9 @@ import { requireEnv } from '@geliospace/service/env';
 import { requireSecret } from '@geliospace/service/secret';
 import { Api } from 'grammy';
 
-import { publishCommands } from '../commands.ts';
+import { publishProfile } from '../commands.ts';
 
 const api = new Api(requireSecret('BOT_TOKEN'));
 
-await publishCommands(api);
+await publishProfile(api);
 await api.setWebhook(requireEnv('WEBHOOK_URL'), { secret_token: requireSecret('WEBHOOK_SECRET') });
