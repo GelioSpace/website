@@ -49,23 +49,23 @@ describe('the board', () => {
     await press(guest, 'Зайду сегодня');
     await press(anya, 'Я тут');
     expect(board().text).toBe(
-      'Сейчас в ангаре кто-то есть. Хотите зайти, напишите в чат.\nСегодня собираются: 1',
+      'Сейчас в ангаре кто-то есть, но для гостей не открыто. Хотите зайти, спросите в чате.\nСегодня собираются прийти: 1',
     );
     expect(inChat()).toHaveLength(1);
   });
 
   it('shows when the first resident comes, not when a guest does', async () => {
     await tg.say(guest, '/coming 20:00');
-    expect(board().text).toMatch(/Сегодня собираются: 1$/);
+    expect(board().text).toMatch(/Сегодня собираются прийти: 1$/);
     await tg.say(anya, '/coming 22:00');
     await tg.say(bob, '/coming 21:00');
-    expect(board().text).toMatch(/Сегодня собираются: 3, первый к 21:00$/);
+    expect(board().text).toMatch(/Сегодня собираются прийти: 3, первый к 21:00$/);
   });
 
   it('shows what residents come for, but not what guests write', async () => {
     await tg.say(anya, '/coming к 21 паять');
     await tg.say(guest, '/coming к 20 купить что-нибудь');
-    expect(board().text).toMatch(/Сегодня собираются: 2, первый к 21:00\nПланы: паять$/);
+    expect(board().text).toMatch(/Сегодня собираются прийти: 2, первый к 21:00\nПланы: паять$/);
   });
 
   it('keeps the time when a reason comes later', async () => {
@@ -307,6 +307,6 @@ describe('the Sunday reminder', () => {
 describe('nobody inside', () => {
   it('does not send people to the chat when somebody is coming today', async () => {
     await tg.say(guest, '/coming');
-    expect(board().text).toBe('Сейчас в ангаре никто не отметился.\nСегодня собираются: 1');
+    expect(board().text).toBe('Сейчас в ангаре никто не отметился.\nСегодня собираются прийти: 1');
   });
 });

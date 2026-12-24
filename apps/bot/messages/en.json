@@ -6,7 +6,7 @@
     "help": "This is the Geliospace bot.\n\n/when - when to come\n/where - how to find us\n/who - whether anyone is in the hangar now\n\nThinking of coming? Press \"Coming today\" or send /coming by 7pm, and what for if you like: /coming by 7pm to solder.\n\nEverything else is in the chat: {chat}",
     "description": "The bot of Geliospace, a hackerspace in a hangar on the edge of Yerevan.\n\nIt shows whether anyone is in the hangar and whether guests can come in, when to come and how to get there. Planning to come? Say so, and the others will know.",
     "shortDescription": "Whether anyone is in the Geliospace hangar, and whether you can come in.",
-    "helpResidents": "Residents have the buttons below. If you know the time:\n\n/here 22:00 - I'm in the hangar until 22:00\n/coming by 7pm to solder - I'll be there at 19:00, and what for\n/bye - I'm not there\n/open and /close - whether guests may come in now",
+    "helpResidents": "Residents have buttons on the board and in /start. If you know the time:\n\n/here 22:00 - I'm in the hangar until 22:00\n/coming by 7pm to solder - I'll be there at 19:00, and what for\n/bye - I'm not there\n/open and /close - whether guests may come in now",
     "helpSuperadmins": "For superadmins:\n\n/residents - who our residents are, add, remove\n/board - send it in the public chat to get a pinned board there\n/link - send it in the residents' chat so I can invite new ones",
     "commands": {
       "when": "When to come",
@@ -33,7 +33,7 @@
     "nobody": "Nobody has checked in.",
     "public": {
       "open": "☀️ Open for guests, come in.",
-      "somebody": "Someone is in the hangar now. If you'd like to come, write in the chat.",
+      "somebody": "Someone is in the hangar now, but it isn't open for guests. If you'd like to come, ask in the chat.",
       "nobody": "Nobody has checked in at the hangar right now. If you'd like to come, ask in the chat.",
       "nobodyYet": "Nobody has checked in at the hangar right now.",
       "coming": "Coming today: {count}",
@@ -44,7 +44,7 @@
     "alreadyHere": "You're already marked as being in the hangar.",
     "today": "Noted: you're coming today.",
     "coming": "Noted: you'll be there at {time}.",
-    "away": "Noted: you're not there.",
+    "away": "Noted: you're not in the hangar and not coming.",
     "guestAsk": "That's not an arrangement yet: ask in the chat whether anyone will be there.",
     "guestWelcome": "It's open now, come in.",
     "opened": "Open for guests. It closes when the last person who checked in leaves.",
@@ -66,7 +66,7 @@
     "withNote": "{person}: {note}",
     "fixPlan": "Not right? Send /coming again or edit your message.",
     "notify": {
-      "waiting": "I'll write here when someone opens for guests. Today only, until 5 in the morning.",
+      "waiting": "I'll write here when someone opens for guests. I'll wait until 5 in the morning, then forget.",
       "waitingShort": "I'll write to you in private when it opens.",
       "opened": "☀️ Geliospace is open for guests, come in. How to get there: /where"
     },

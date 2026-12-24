@@ -44,7 +44,7 @@ describe('/who', () => {
       await tg.say(guest, '/who', publicChat),
       await tg.say(anya, '/who', publicChat),
     ]) {
-      expect(answer).toMatch(/^Сейчас в ангаре кто-то есть\./);
+      expect(answer).toMatch(/^Сейчас в ангаре кто-то есть, но для гостей не открыто\./);
       expect(answer).not.toMatch(/Аня|21:45/);
     }
   });
@@ -137,7 +137,7 @@ describe('buttons in private', () => {
     ).toEqual(['Зайду сегодня', 'Меня нет', 'Сообщить, когда откроют']);
     const answer = await tg.press(guest, 'Зайду сегодня');
     expect(answer).toMatchObject({ show_alert: true });
-    expect(tg.last(guest)?.text).toContain('Сегодня собираются: 1');
+    expect(tg.last(guest)?.text).toContain('Сегодня собираются прийти: 1');
   });
 });
 
@@ -155,7 +155,7 @@ describe('other names for the commands', () => {
   it('answers to the names people know from other bots', async () => {
     expect(await tg.say(anya, '/in 22:00')).toContain('до 22:00');
     expect(await tg.say(bob, '/going 20:30')).toContain('к 20:30');
-    expect(await tg.say(anya, '/out')).toBe('Записано: вас нет.');
+    expect(await tg.say(anya, '/out')).toBe('Записано: вас нет в ангаре, и вы не собираетесь.');
   });
 });
 
@@ -221,7 +221,9 @@ describe('leaving', () => {
 
   it('checks out from the sticker inside the door', async () => {
     await tg.say(anya, '/here');
-    expect(await tg.say(anya, '/start bye')).toBe('Записано: вас нет.');
+    expect(await tg.say(anya, '/start bye')).toBe(
+      'Записано: вас нет в ангаре, и вы не собираетесь.',
+    );
     expect(await marks()).toEqual([]);
   });
 });
