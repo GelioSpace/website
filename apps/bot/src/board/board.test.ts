@@ -39,7 +39,7 @@ const press = (...[from, label]: [Parameters<Telegram['press']>[0], string]) =>
 describe('the board', () => {
   it('is pinned silently', () => {
     expect(inChat()).toHaveLength(1);
-    expect(board().text).toBe('Никто не отметился. Хотите зайти, спросите в чате.');
+    expect(board().text).toBe('Сейчас в ангаре никто не отметился. Хотите зайти, спросите в чате.');
     expect(tg.calls.find(({ method }) => method === 'pinChatMessage')?.payload).toMatchObject({
       disable_notification: true,
     });
@@ -96,7 +96,7 @@ describe('the board', () => {
 
   it.each(['Я тут', 'Гостям можно'])('refuses a guest who presses "%s"', async (label) => {
     expect((await press(guest, label)).text).toMatch(/^Это для резидентов/);
-    expect(board().text).toMatch(/^Никто не отметился/);
+    expect(board().text).toMatch(/^Сейчас в ангаре никто не отметился/);
   });
 
   it.each(locales)('fits every pop-up into the 200 characters of Telegram (%s)', async (locale) => {
@@ -139,7 +139,7 @@ describe('being open for guests', () => {
     expect(board().text).toMatch(/^☀️ Открыто/);
     vi.setSystemTime(Date.parse('2026-12-19T16:00:00Z'));
     await tg.everyMinute();
-    expect(board().text).toMatch(/^Никто не отметился/);
+    expect(board().text).toMatch(/^Сейчас в ангаре никто не отметился/);
     expect(inChat()[1]?.text).toMatch(/уже закрыто/);
     // The next person to come does not open the door by accident.
     await press(bob, 'Я тут');
@@ -166,7 +166,7 @@ describe('trouble with the chat', () => {
   it('catches up after Telegram asked to slow down', async () => {
     tg.refusals.set('editMessageText', { code: 429, description: 'Too Many Requests' });
     await press(anya, 'Я тут');
-    expect(board().text).toMatch(/^Никто/);
+    expect(board().text).toMatch(/^Сейчас в ангаре никто/);
     tg.refusals.clear();
     await tg.everyMinute();
     expect(board().text).toMatch(/^Сейчас/);
@@ -301,5 +301,12 @@ describe('the Sunday reminder', () => {
     at('2026-12-20T22:00:00');
     await tg.everyMinute();
     expect(reminders()).toHaveLength(0);
+  });
+});
+
+describe('nobody inside', () => {
+  it('does not send people to the chat when somebody is coming today', async () => {
+    await tg.say(guest, '/coming');
+    expect(board().text).toBe('Сейчас в ангаре никто не отметился.\nСегодня собираются: 1');
   });
 });

@@ -80,7 +80,7 @@ describe('bot', () => {
       const text = await tg.say(person, '/start');
       expect(tg.messages.length - before).toBe(1);
       expect(text).toMatch(
-        /^Это бот Гелиоспейса\.\n\nНикто не отметился[^]*\/coming к 19 паять[^]*\/help/,
+        /^Это бот Гелиоспейса\.\n\n(Сейчас в ангаре никто|Никто) не отметился[^]*\/coming к 19 паять[^]*\/help/,
       );
       const buttons = tg.last(person)?.keyboard?.inline_keyboard.flat() ?? [];
       expect(buttons.map(({ text: label }) => label)).toContain(button);

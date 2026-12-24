@@ -109,7 +109,7 @@ describe('removing', () => {
     expect(tg.last(deputy)?.text).toBe('Босс: Аня больше не резидент.');
     expect(tg.people.get(residentsChat.id)?.has(anya.id)).toBe(false);
     expect(tg.calls.some(({ method }) => method === 'revokeChatInviteLink')).toBe(true);
-    expect(await tg.say(guest, '/who')).toMatch(/^Никто не отметился/);
+    expect(await tg.say(guest, '/who')).toMatch(/^Сейчас в ангаре никто не отметился/);
     expect(await tg.say(anya, '/here')).toMatch(/^Это для резидентов/);
     expect(menuMethods(anya.id).slice(-3)).toEqual([
       'deleteMyCommands',

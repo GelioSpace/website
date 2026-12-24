@@ -26,7 +26,9 @@ export function describeInPublic(
   { here, coming, open }: Status,
   residentIds: ReadonlySet<number>,
 ): string {
-  const now = open ? 'open' : here.length > 0 ? 'somebody' : 'nobody';
+  // Nobody inside yet somebody coming: the line about coming answers the question, so no need to ask.
+  const nobody = coming.length > 0 ? 'nobodyYet' : 'nobody';
+  const now = open ? 'open' : here.length > 0 ? 'somebody' : nobody;
   // Marks come sorted by the time named, the ones without a time last.
   const first = coming.find(({ id, arrivesAt }) => arrivesAt !== null && residentIds.has(id));
   // Guests' notes stay off the pinned message: anyone could write anything onto it.

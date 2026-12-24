@@ -145,7 +145,7 @@ describe('the sticker at the door', () => {
   it('checks a resident in and only answers a guest', async () => {
     await tg.say(guest, '/start here');
     expect(await marks()).toEqual([]);
-    expect(tg.last(guest)?.text).toMatch(/^Никто не отметился/);
+    expect(tg.last(guest)?.text).toMatch(/^Сейчас в ангаре никто не отметился/);
     await tg.say(anya, '/start here');
     expect(tg.last(anya)?.text).toBe('В ангаре:\nАня, примерно до 23:00');
   });
