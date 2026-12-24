@@ -17,7 +17,7 @@ let tg: Telegram;
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: Date.parse('2026-12-19T15:00:00Z'), toFake: ['Date'] }); // 19:00
-  tg = telegram();
+  tg = await telegram();
   await tg.addResident(anya);
   await tg.addResident(bob);
   await tg.say(boss, '/board', publicChat);
@@ -158,7 +158,7 @@ describe('being open for guests', () => {
 
   it('is announced later if Telegram refused the first time', async () => {
     tg.refusals.set('sendMessage', { code: 500, description: 'Internal Server Error' });
-    await expect(press(anya, 'Открыть для гостей')).rejects.toThrow('Refused');
+    await expect(press(anya, 'Открыть для гостей')).rejects.toThrow('Internal Server Error');
     tg.refusals.clear();
     await tg.everyMinute();
     expect(inChat()).toHaveLength(2);
@@ -198,7 +198,7 @@ describe('/board', () => {
     await press(anya, 'Открыть для гостей');
     await tg.say(boss, '/board', publicChat);
     expect(board().id).not.toBe(old.id);
-    expect(old).toMatchObject({ text: expect.stringMatching(/больше не обновляется/) as string });
+    expect(old.text).toMatch(/больше не обновляется/);
     expect(old.keyboard).toBeUndefined();
     // Still the one announcement.
     expect(inChat()).toHaveLength(3);
@@ -244,7 +244,7 @@ describe('telling a guest when it opens', () => {
   it('sends a stranger to the private chat first', async () => {
     tg.strangers.add(guest.id);
     const answer = await press(guest, 'Сообщить, когда откроют');
-    expect(answer).toMatchObject({ url: expect.stringMatching(/\?start=notify$/) as unknown });
+    expect(answer.url).toMatch(/\?start=notify$/);
     tg.strangers.delete(guest.id);
     await tg.say(anya, '/open');
     expect(told()).toHaveLength(0);

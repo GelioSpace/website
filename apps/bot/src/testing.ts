@@ -1,51 +1,71 @@
+import { createServer, type IncomingMessage } from 'node:http';
 import { join as joinPath } from 'node:path';
+import { buffer, text } from 'node:stream/consumers';
 
-import { GrammyError } from 'grammy';
-import type { Chat, InlineKeyboardMarkup, User } from 'grammy/types';
+import busboy from 'busboy';
+
+import type { Chat, User } from 'grammy/types';
+import { z } from 'zod';
 
 import { createBot } from './bot.ts';
 import { resident } from '@geliospace/database/schema';
 import { sqliteDatabase } from '@geliospace/database/sqlite';
+import type { StickerTemplates } from './stickers/draw.ts';
+import { botInfo, boss, deputy } from './fixtures.ts';
+
+export { anya, bob, boss, deputy, guest, publicChat, residentsChat } from './fixtures.ts';
 
 const migrations = joinPath(import.meta.dirname, '../../../packages/database/migrations');
 
-export const boss: User = { id: 1, is_bot: false, first_name: 'Босс', language_code: 'ru' };
-export const deputy: User = { id: 2, is_bot: false, first_name: 'Зам', language_code: 'ru' };
-export const anya: User = { id: 8, is_bot: false, first_name: 'Аня', language_code: 'ru' };
-export const bob: User = { id: 9, is_bot: false, first_name: 'Bob', language_code: 'ru' };
-export const guest: User = { id: 7, is_bot: false, first_name: 'Гость', language_code: 'ru' };
+const buttonSchema = z.object({
+  text: z.string(),
+  callback_data: z.string().optional(),
+  url: z.string().optional(),
+});
+const keyboardSchema = z.object({ inline_keyboard: z.array(z.array(buttonSchema)) });
+export type Keyboard = z.infer<typeof keyboardSchema>;
 
-type Group = Chat.SupergroupChat;
-export const publicChat: Group = {
-  id: -7,
-  type: 'supergroup',
-  title: 'GelioSpace',
-  username: 'hackthesun',
-};
-export const residentsChat: Group = { id: -100, type: 'supergroup', title: 'Residents' };
+/** What the bot sends with most methods. Telegram reads more; the tests look at no more. */
+// A form with files carries numbers as text, as Telegram accepts them.
+const fieldsSchema = z.object({
+  chat_id: z.coerce.number().optional(),
+  user_id: z.coerce.number().optional(),
+  message_id: z.coerce.number().optional(),
+  text: z.string().optional(),
+  reply_markup: z.unknown().optional(),
+  scope: z.object({ chat_id: z.number().optional() }).optional(),
+});
+
+/** A pop-up a button answered with. */
+export const answerSchema = z.object({
+  text: z.string().optional(),
+  show_alert: z.boolean().optional(),
+  url: z.string().optional(),
+});
+
+/** One person's menu as the bot set it: the commands, or none where it took them away. */
+const menuSchema = z.object({
+  scope: z.object({ chat_id: z.number() }),
+  language_code: z.string().optional(),
+  commands: z.array(z.object({ command: z.string(), description: z.string() })).optional(),
+});
 
 interface Message {
   chatId: number;
   id: number;
   text: string;
-  keyboard?: InlineKeyboardMarkup;
+  keyboard?: Keyboard;
 }
 
 interface Call {
   method: string;
+  /** What the bot sent: JSON as it is, or the fields of a form with files in it. */
   payload: Record<string, unknown>;
 }
 
 /** The bot together with a Telegram that remembers messages, so that a test can tell a whole story. */
-export function telegram() {
+export async function telegram({ stickers }: { stickers?: StickerTemplates } = {}) {
   const database = sqliteDatabase(':memory:', migrations);
-  const { bot, everyMinute, publishMenus } = createBot({
-    token: '1:test',
-    superadmins: [boss.id, deputy.id],
-    database,
-  });
-  const me = { id: 99, is_bot: true, first_name: 'Geliospace', username: 'geliospace_test_bot' };
-  bot.botInfo = me as typeof bot.botInfo;
 
   const messages: Message[] = [];
   const calls: Call[] = [];
@@ -62,49 +82,52 @@ export function telegram() {
   let lastId = 100;
   let lastUpdate = 0;
 
-  bot.api.config.use((_previous, method, rawPayload) => {
-    const payload = rawPayload as Record<string, unknown>;
-    const refuse = (code: number, description: string) =>
-      Promise.reject(
-        new GrammyError(
-          'Refused',
-          { ok: false, error_code: code, description },
-          method,
-          rawPayload,
-        ),
-      );
-    const accept = (result: unknown) => Promise.resolve({ ok: true, result } as never);
-    const chatId = Number(payload['chat_id']);
-    const userId = Number(payload['user_id']);
+  const answer = (method: string, payload: Record<string, unknown>) => {
+    const refuse = (code: number, description: string) => ({
+      ok: false,
+      error_code: code,
+      description,
+    });
+    const accept = (result: unknown) => ({ ok: true, result });
+    const fields = fieldsSchema.parse(payload);
+    const chatId = fields.chat_id;
+    const userId = fields.user_id;
 
     const refusal = refusals.get(method);
     if (refusal !== undefined) return refuse(refusal.code, refusal.description);
     if (method === 'getChatMember') {
-      if (userId === me.id) {
+      if (userId === botInfo.id) {
         return accept({ status: rights === undefined ? 'member' : 'administrator', ...rights });
       }
-      if (people.get(chatId)?.has(userId) === true) return accept({ status: 'member' });
+      if (
+        chatId !== undefined &&
+        userId !== undefined &&
+        people.get(chatId)?.has(userId) === true
+      ) {
+        return accept({ status: 'member' });
+      }
       return refuse(400, 'Bad Request: member not found');
     }
     calls.push({ method, payload });
-    const scope = payload['scope'] as { chat_id?: number } | undefined;
-    if (scope?.chat_id !== undefined && strangers.has(scope.chat_id)) {
+    const scoped = fields.scope?.chat_id;
+    if (scoped !== undefined && strangers.has(scoped)) {
       return refuse(400, 'Bad Request: chat not found');
     }
     if (method === 'sendMessage') {
+      if (chatId === undefined) return refuse(400, 'Bad Request: chat_id is empty');
       if (strangers.has(chatId)) {
         return refuse(403, "Forbidden: bot can't initiate conversation with a user");
       }
-      const message = { chatId, id: ++lastId, ...content(payload) };
+      const message = { chatId, id: ++lastId, ...content(fields) };
       messages.push(message);
       return accept({ message_id: message.id, date: 0, chat: { id: chatId }, text: message.text });
     }
     if (method === 'editMessageText') {
       const message = messages.find(
-        ({ chatId: chat, id }) => chat === chatId && id === payload['message_id'],
+        ({ chatId: chat, id }) => chat === chatId && id === fields.message_id,
       );
       if (message === undefined) return refuse(400, 'Bad Request: message to edit not found');
-      const next = content(payload);
+      const next = content(fields);
       if (
         next.text === message.text &&
         JSON.stringify(next.keyboard) === JSON.stringify(message.keyboard)
@@ -114,12 +137,48 @@ export function telegram() {
       delete message.keyboard;
       Object.assign(message, next);
     }
-    if (method === 'pinChatMessage') pinned.add(Number(payload['message_id']));
-    if (method === 'unpinChatMessage') pinned.delete(Number(payload['message_id']));
-    if (method === 'unbanChatMember') people.get(chatId)?.delete(userId);
+    if (method === 'pinChatMessage' && fields.message_id !== undefined)
+      pinned.add(fields.message_id);
+    if (method === 'unpinChatMessage' && fields.message_id !== undefined) {
+      pinned.delete(fields.message_id);
+    }
+    if (method === 'unbanChatMember' && chatId !== undefined && userId !== undefined) {
+      people.get(chatId)?.delete(userId);
+    }
     if (method === 'createChatInviteLink') return accept({ invite_link: 'https://t.me/+once' });
+    if (method === 'sendMediaGroup') return accept([]);
     return accept(true);
+  };
+
+  // Telegram's side of the HTTP calls, on a port of its own, so that the bot is tested with what it
+  // really sends.
+  const server = createServer((incoming, outgoing) => {
+    const path = incoming.url ?? '';
+    const method = path.slice(path.lastIndexOf('/') + 1);
+    readPayload(incoming)
+      .then((payload) => {
+        outgoing.setHeader('content-type', 'application/json');
+        outgoing.end(JSON.stringify(answer(method, payload)));
+      })
+      .catch((error: unknown) => {
+        outgoing.statusCode = 500;
+        outgoing.end(String(error));
+      });
   });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  server.unref();
+  const address = server.address();
+  if (address === null || typeof address === 'string')
+    throw new Error('The fake Telegram has no port');
+
+  const { bot, everyMinute, publishMenus } = createBot({
+    token: '1:test',
+    superadmins: [boss.id, deputy.id],
+    database,
+    ...(stickers === undefined ? {} : { stickers }),
+    client: { apiRoot: `http://127.0.0.1:${String(address.port)}` },
+  });
+  bot.botInfo = botInfo;
 
   const update = (content: object) => bot.handleUpdate({ update_id: ++lastUpdate, ...content });
   const privately = (from: User): Chat => ({
@@ -177,7 +236,7 @@ export function telegram() {
     /** Presses a button by what is written on it and returns the pop-up. */
     press: async (from: User, label: string, chat: Chat = privately(from), on = last(chat)) => {
       const button = on?.keyboard?.inline_keyboard.flat().find(({ text }) => text === label);
-      if (on === undefined || button === undefined || !('callback_data' in button)) {
+      if (on === undefined || button?.callback_data === undefined) {
         throw new Error(`No button "${label}" on "${String(on?.text)}"`);
       }
       const before = calls.length;
@@ -190,10 +249,24 @@ export function telegram() {
           message: { message_id: on.id, date: 1, chat, text: on.text },
         },
       });
-      const answer = calls.slice(before).find(({ method }) => method === 'answerCallbackQuery');
-      if (answer === undefined) throw new Error('The button kept spinning');
-      return answer.payload as { text?: string; show_alert?: boolean; url?: string };
+      const popUp = calls.slice(before).find(({ method }) => method === 'answerCallbackQuery');
+      if (popUp === undefined) throw new Error('The button kept spinning');
+      return answerSchema.parse(popUp.payload);
     },
+
+    /** What one person's menu was set to, per language: the commands, or null where it was removed. */
+    menusOf: (userId: number) =>
+      calls.flatMap(({ method, payload }) => {
+        const menu = menuSchema.safeParse(payload);
+        if (!menu.success || menu.data.scope.chat_id !== userId) return [];
+        return [
+          {
+            method,
+            language: menu.data.language_code ?? 'default',
+            commands: menu.data.commands?.map(({ command }) => command) ?? null,
+          },
+        ];
+      }),
 
     addResident: async ({ id, first_name: name }: User) => {
       await database.insert(resident).values({ id, name });
@@ -201,14 +274,49 @@ export function telegram() {
   };
 }
 
-export type Telegram = ReturnType<typeof telegram>;
+export type Telegram = Awaited<ReturnType<typeof telegram>>;
 
-function content(payload: Record<string, unknown>): Pick<Message, 'text' | 'keyboard'> {
-  const markup = payload['reply_markup'] as object | undefined;
+/** JSON as it is, or the fields of a form with files in it. */
+async function readPayload(incoming: IncomingMessage): Promise<Record<string, unknown>> {
+  if (incoming.headers['content-type']?.startsWith('multipart/form-data') === true) {
+    return readForm(incoming);
+  }
+  return z.record(z.string(), z.unknown()).parse(JSON.parse(await text(incoming)));
+}
+
+function readForm(incoming: IncomingMessage): Promise<Record<string, unknown>> {
+  return new Promise((resolve, reject) => {
+    const payload: Record<string, unknown> = {};
+    const files: Promise<void>[] = [];
+    const form = busboy({ headers: incoming.headers });
+    form.on('field', (name, value) => {
+      payload[name] = value;
+    });
+    form.on('file', (name, stream, { filename }) => {
+      if (filename === undefined) {
+        reject(new Error(`The file ${name} came without a name`));
+        return;
+      }
+      files.push(
+        buffer(stream).then((bytes) => {
+          payload[name] = new File([bytes], filename);
+        }),
+      );
+    });
+    form.on('close', () => {
+      Promise.all(files).then(() => {
+        resolve(payload);
+      }, reject);
+    });
+    form.on('error', reject);
+    incoming.pipe(form);
+  });
+}
+
+function content(fields: z.infer<typeof fieldsSchema>): Pick<Message, 'text' | 'keyboard'> {
+  const keyboard = keyboardSchema.safeParse(fields.reply_markup);
   return {
-    text: String(payload['text']),
-    ...(markup !== undefined && 'inline_keyboard' in markup
-      ? { keyboard: JSON.parse(JSON.stringify(markup)) as InlineKeyboardMarkup }
-      : {}),
+    text: fields.text ?? '',
+    ...(keyboard.success ? { keyboard: keyboard.data } : {}),
   };
 }

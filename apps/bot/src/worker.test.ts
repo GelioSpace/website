@@ -1,25 +1,31 @@
 import type { D1Database } from '@geliospace/database/d1';
-import { afterEach, expect, it, vi } from 'vitest';
+import { join } from 'node:path';
+
+import { afterAll, afterEach, expect, it, vi } from 'vitest';
+import { getPlatformProxy } from 'wrangler';
 
 import type { BotOptions } from './bot.ts';
 
 // Knowing its own identity in advance keeps the bot from asking Telegram for it.
 vi.mock('./bot.ts', async (importOriginal) => {
   const original = await importOriginal<typeof import('./bot.ts')>();
+  const { botInfo } = await import('./fixtures.ts');
   return {
     createBot: (options: BotOptions) => {
       const made = original.createBot(options);
-      made.bot.botInfo = { id: 1, is_bot: true, first_name: 'Test' } as typeof made.bot.botInfo;
+      made.bot.botInfo = botInfo;
       return made;
     },
   };
 });
 
-const DB = {
-  prepare: () => {
-    throw new Error('An empty update needs no database');
-  },
-} as unknown as D1Database;
+// A real local D1, empty: nothing in it is set up, so a query fails, and that is what one test wants.
+const platform = await getPlatformProxy<{ DB: D1Database }>({
+  configPath: join(import.meta.dirname, '../wrangler.jsonc'),
+  persist: false,
+});
+const { DB } = platform.env;
+afterAll(() => platform.dispose());
 const env = { BOT_TOKEN: '1:test', WEBHOOK_SECRET: 'right', SUPERADMIN_IDS: '1,2', DB };
 
 afterEach(() => {
@@ -68,7 +74,7 @@ it.each(['1,', 'kai', '-5', '1;2'])('refuses to guess who the superadmins are: %
 
 it('looks at the board on schedule', async () => {
   const worker = await loadWorker();
-  await expect(worker.scheduled(undefined, env)).rejects.toMatchObject({
-    cause: { message: expect.stringContaining('needs no database') as string },
-  });
+  await expect(worker.scheduled(undefined, env)).rejects.toThrow(
+    /Failed query: delete from "presence"/,
+  );
 });

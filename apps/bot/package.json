@@ -18,13 +18,22 @@
     "@geliospace/space": "workspace:*",
     "drizzle-orm": "catalog:",
     "grammy": "^1.48.0",
+    "pdf-lib": "^1.17.1",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
     "use-intl": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@fontsource-variable/handjet": "^5.3.2",
     "@geliospace/typescript-config": "workspace:*",
+    "@types/busboy": "^1.5.5",
     "@types/node": "catalog:",
+    "@types/pngjs": "^6.0.5",
+    "@types/qrcode": "^1.5.6",
+    "busboy": "^1.6.0",
     "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
     "typescript": "catalog:",
     "vitest": "catalog:",
     "wrangler": "catalog:"

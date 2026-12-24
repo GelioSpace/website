@@ -15,8 +15,8 @@ import {
 
 let tg: Telegram;
 
-beforeEach(() => {
-  tg = telegram();
+beforeEach(async () => {
+  tg = await telegram();
   tg.people.set(residentsChat.id, new Set([boss.id, deputy.id, bob.id]));
 });
 
@@ -32,12 +32,7 @@ const choose = (from: typeof boss, ...people: (typeof boss)[]) =>
     },
   });
 const link = () => tg.say(boss, '/link', residentsChat);
-const menuMethods = (userId: number) =>
-  tg.calls
-    .filter(
-      ({ payload }) => (payload['scope'] as { chat_id?: number } | undefined)?.chat_id === userId,
-    )
-    .map(({ method }) => method);
+const menuMethods = (userId: number) => tg.menusOf(userId).map(({ method }) => method);
 
 describe('adding', () => {
   it('sends the new resident a link and tells the other superadmin', async () => {

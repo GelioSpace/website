@@ -12,8 +12,8 @@ import {
 
 let tg: Telegram;
 
-beforeEach(() => {
-  tg = telegram();
+beforeEach(async () => {
+  tg = await telegram();
 });
 
 describe('bot', () => {

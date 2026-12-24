@@ -69,8 +69,9 @@ describe('Russian', () => {
   });
 
   it('shortens a long note', () => {
-    const [, note] = read(`к 20 ${'паять '.repeat(30)}`) as [string, string];
-    expect(note).toHaveLength(60);
-    expect(note.endsWith('…')).toBe(true);
+    const plan = readPlan(`к 20 ${'паять '.repeat(30)}`, now);
+    if (plan === tooFar) throw new Error('Read as too far');
+    expect(plan.note).toHaveLength(60);
+    expect(plan.note?.endsWith('…')).toBe(true);
   });
 });

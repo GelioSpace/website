@@ -9,6 +9,7 @@ import { requireSecret } from '@geliospace/service/secret';
 import { createBot } from './bot.ts';
 import { publishProfile } from './commands.ts';
 import { parseSuperadmins } from './env.ts';
+import { loadStickers } from './stickers/draw.ts';
 
 // The same place seen from src/ and from dist/, in the repository and in the container.
 const migrations = join(import.meta.dirname, '../../../packages/database/migrations');
@@ -16,7 +17,9 @@ const token = requireSecret('BOT_TOKEN');
 const superadmins = parseSuperadmins(requireEnv('SUPERADMIN_IDS'));
 // The keeper migrates the file. The bot starts once it has every table this version knows.
 const database = await currentSqliteDatabase(requireEnv('DATABASE_PATH'), migrations);
-const { bot, everyMinute, publishMenus } = createBot({ token, superadmins, database });
+// Also the same place from src/ and from dist/.
+const stickers = await loadStickers(join(import.meta.dirname, '../stickers'));
+const { bot, everyMinute, publishMenus } = createBot({ token, superadmins, database, stickers });
 
 // Without this, one failed reply, say to someone who has blocked the bot, stops it for everybody.
 // Only the cause is written down: the context around it holds the token and the message.

@@ -16,6 +16,7 @@ const residents = [
   'who',
   'when',
   'where',
+  'qr',
   'help',
 ] as const;
 const superadmins = [...residents, 'residents'] as const;

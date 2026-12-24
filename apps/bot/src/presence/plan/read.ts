@@ -25,7 +25,7 @@ const raw = String.raw;
 const words = (pick: (language: Words) => readonly string[] | undefined) =>
   languages.flatMap((language) => pick(language) ?? []);
 const record = (pick: (language: Words) => Readonly<Record<string, number>> | undefined) =>
-  Object.assign({}, ...languages.map((language) => pick(language) ?? {})) as Record<string, number>;
+  Object.fromEntries(languages.flatMap((language) => Object.entries(pick(language) ?? {})));
 // Longer first, so "часам" is not read as "час".
 const any = (sources: readonly string[]) =>
   [...sources].sort((left, right) => right.length - left.length).join('|');

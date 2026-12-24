@@ -1,27 +1,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 
 import { publishMenu, publishProfile } from './commands.ts';
 import { anya, boss, guest, publicChat, telegram, type Telegram } from './testing.ts';
 
 let tg: Telegram;
 
-beforeEach(() => {
-  tg = telegram();
+beforeEach(async () => {
+  tg = await telegram();
 });
 
-/** What one person's menu was set to, per language: the commands, or null where it was removed. */
-const menuOf = (userId: number) =>
-  tg.calls
-    .filter(
-      ({ payload }) => (payload['scope'] as { chat_id?: number } | undefined)?.chat_id === userId,
-    )
-    .map(({ method, payload }) => ({
-      language: payload['language_code'] ?? 'default',
-      commands:
-        method === 'deleteMyCommands'
-          ? null
-          : (payload['commands'] as { command: string }[]).map(({ command }) => command),
-    }));
+const menuOf = (userId: number) => tg.menusOf(userId);
 
 describe('the profile', () => {
   it('describes the bot and lists the common commands in every language', async () => {
@@ -34,9 +23,8 @@ describe('the profile', () => {
     ]);
     expect(short[1]?.payload['short_description']).toMatch(/Гелиоспейса/);
     const menu = tg.calls.find(({ method }) => method === 'setMyCommands');
-    expect(menu?.payload['commands']).toContainEqual(
-      expect.objectContaining({ command: 'help' }) as unknown,
-    );
+    const commands = z.array(z.object({ command: z.string() })).parse(menu?.payload['commands']);
+    expect(commands.map(({ command }) => command)).toContain('help');
   });
 });
 

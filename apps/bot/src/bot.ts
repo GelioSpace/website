@@ -1,5 +1,5 @@
 import { coordinates, links, openDay, walkFromMetroMinutes } from '@geliospace/space';
-import { Bot, type Context } from 'grammy';
+import { Bot, type ApiClientOptions, type Context } from 'grammy';
 
 import { Board } from './board/board.ts';
 import { boardCommands } from './board/commands.ts';
@@ -12,12 +12,18 @@ import { PresenceStore } from './presence/store.ts';
 import { residentsCommands } from './residents/commands.ts';
 import { Membership } from './residents/membership.ts';
 import { Residents } from './residents/store.ts';
+import { stickerCommands } from './stickers/commands.ts';
+import type { StickerTemplates } from './stickers/draw.ts';
 
 export interface BotOptions {
   token: string;
   /** Telegram ids of those who decide who is a resident. */
   superadmins: readonly number[];
   database: Database;
+  /** The pictures for /qr. The worker has no files next to it, so it goes without. */
+  stickers?: StickerTemplates;
+  /** How requests reach Telegram. Tests answer them in Telegram's place. */
+  client?: ApiClientOptions;
 }
 
 export interface GeliospaceBot {
@@ -29,8 +35,14 @@ export interface GeliospaceBot {
 }
 
 /** The bot itself. How updates reach it (polling or webhook) is up to the entry point. */
-export function createBot({ token, superadmins, database }: BotOptions): GeliospaceBot {
-  const bot = new Bot(token);
+export function createBot({
+  token,
+  superadmins,
+  database,
+  stickers,
+  client,
+}: BotOptions): GeliospaceBot {
+  const bot = new Bot(token, client === undefined ? {} : { client });
   const residents = new Residents(database, superadmins);
   const presenceStore = new PresenceStore(database);
   const board = new Board(bot.api, new BoardStore(database), presenceStore, residents);
@@ -131,6 +143,7 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
     presence.commands(),
     boardCommands(board, residents),
     residentsCommands(residents, membership),
+    stickerCommands(residents, stickers),
   );
 
   // Anything else in private, a greeting or a command the bot does not know, gets the buttons instead of

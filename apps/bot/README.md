@@ -23,7 +23,10 @@ private is answered with the buttons; in a group it keeps quiet.
   to pin) and `/link` in the residents' chat (rights to invite and ban). In a chat with topics the board
   appears in the topic where it was asked for.
 - A sticker at the door with `t.me/<bot>?start=here` checks a resident in and tells a guest whether
-  anyone is inside. One inside, by the way out, with `t.me/<bot>?start=bye`, checks out.
+  anyone is inside. One inside, by the way out, with `t.me/<bot>?start=bye`, checks out. A resident
+  gets both with `/qr` in private: in colour for a print shop, and an A4 sheet of six in black and
+  white for an ordinary printer. The bot draws the codes from its own name into the pictures in
+  `stickers/`. To change the pictures, edit `stickers/make.py` and run it as its first lines say.
 - A quarter of an hour before a resident's mark runs out, the bot asks them in private whether they are
   still there: two more hours, or checked out. Once a mark.
 - "Tell me when it opens" on the board or in private: the bot writes to that person once, in private,

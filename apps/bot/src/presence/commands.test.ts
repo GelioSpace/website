@@ -15,7 +15,7 @@ let tg: Telegram;
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: Date.parse('2026-12-19T15:00:00Z'), toFake: ['Date'] }); // 19:00
-  tg = telegram();
+  tg = await telegram();
   await tg.addResident(anya);
   await tg.addResident(bob);
 });
