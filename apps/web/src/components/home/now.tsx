@@ -38,19 +38,22 @@ function useNow(): State | undefined {
   useEffect(() => {
     const gone = new AbortController();
     // Someone who comes back to the tab an hour later should not read what was true then.
-    const ask = () => {
+    const ask = async () => {
       if (document.visibilityState !== 'visible') return;
-      fetchNow(gone.signal).then(setNow, (error: unknown) => {
+      try {
+        setNow(await fetchNow(gone.signal));
+      } catch (error) {
         if (gone.signal.aborted) return;
         setNow(undefined);
         reportError(error);
-      });
+      }
     };
-    ask();
-    document.addEventListener('visibilitychange', ask);
+    const askNow = () => void ask();
+    askNow();
+    document.addEventListener('visibilitychange', askNow);
     return () => {
       gone.abort();
-      document.removeEventListener('visibilitychange', ask);
+      document.removeEventListener('visibilitychange', askNow);
     };
   }, []);
 

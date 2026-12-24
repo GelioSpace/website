@@ -1,5 +1,6 @@
 import eslint from '@eslint/js';
 import next from '@next/eslint-plugin-next';
+import promise from 'eslint-plugin-promise';
 import reactHooks from 'eslint-plugin-react-hooks';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
@@ -19,7 +20,10 @@ export default defineConfig(
     files: ['**/*.{ts,tsx}'],
     extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: { parserOptions: { projectService: true } },
+    plugins: { promise },
     rules: {
+      // One style for waiting: async and await, with try and catch. Never then, catch or finally.
+      'promise/prefer-await-to-then': ['error', { strict: true }],
       // Numbers are fine to interpolate; the default also rejects them.
       '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
       // A cast tells the compiler to stop checking. Parse unknown data with a schema or narrow it.

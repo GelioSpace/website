@@ -1,5 +1,7 @@
+import { once } from 'node:events';
 import { createServer, type IncomingMessage } from 'node:http';
 import { join as joinPath } from 'node:path';
+import type { Readable } from 'node:stream';
 import { buffer, text } from 'node:stream/consumers';
 
 import busboy from 'busboy';
@@ -155,17 +157,20 @@ export async function telegram({ stickers }: { stickers?: StickerTemplates } = {
   const server = createServer((incoming, outgoing) => {
     const path = incoming.url ?? '';
     const method = path.slice(path.lastIndexOf('/') + 1);
-    readPayload(incoming)
-      .then((payload) => {
+    const reply = async () => {
+      try {
+        const payload = await readPayload(incoming);
         outgoing.setHeader('content-type', 'application/json');
         outgoing.end(JSON.stringify(answer(method, payload)));
-      })
-      .catch((error: unknown) => {
+      } catch (error) {
         outgoing.statusCode = 500;
         outgoing.end(String(error));
-      });
+      }
+    };
+    void reply();
   });
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
   server.unref();
   const address = server.address();
   if (address === null || typeof address === 'string')
@@ -284,33 +289,24 @@ async function readPayload(incoming: IncomingMessage): Promise<Record<string, un
   return z.record(z.string(), z.unknown()).parse(JSON.parse(await text(incoming)));
 }
 
-function readForm(incoming: IncomingMessage): Promise<Record<string, unknown>> {
-  return new Promise((resolve, reject) => {
-    const payload: Record<string, unknown> = {};
-    const files: Promise<void>[] = [];
-    const form = busboy({ headers: incoming.headers });
-    form.on('field', (name, value) => {
-      payload[name] = value;
-    });
-    form.on('file', (name, stream, { filename }) => {
-      if (filename === undefined) {
-        reject(new Error(`The file ${name} came without a name`));
-        return;
-      }
-      files.push(
-        buffer(stream).then((bytes) => {
-          payload[name] = new File([bytes], filename);
-        }),
-      );
-    });
-    form.on('close', () => {
-      Promise.all(files).then(() => {
-        resolve(payload);
-      }, reject);
-    });
-    form.on('error', reject);
-    incoming.pipe(form);
+async function readForm(incoming: IncomingMessage): Promise<Record<string, unknown>> {
+  const payload: Record<string, unknown> = {};
+  const files: Promise<void>[] = [];
+  const keep = async (name: string, stream: Readable, filename: string | undefined) => {
+    if (filename === undefined) throw new Error(`The file ${name} came without a name`);
+    payload[name] = new File([await buffer(stream)], filename);
+  };
+  const form = busboy({ headers: incoming.headers });
+  form.on('field', (name, value) => {
+    payload[name] = value;
   });
+  form.on('file', (name, stream, { filename }) => {
+    files.push(keep(name, stream, filename));
+  });
+  incoming.pipe(form);
+  await once(form, 'close');
+  await Promise.all(files);
+  return payload;
 }
 
 function content(fields: z.infer<typeof fieldsSchema>): Pick<Message, 'text' | 'keyboard'> {

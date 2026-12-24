@@ -121,7 +121,14 @@ export function HoistScene({ controls, socket, onReady, onFail }: SceneProps) {
         frame = requestAnimationFrame(run);
       });
     };
-    prepare().catch(onFail);
+    const start = async () => {
+      try {
+        await prepare();
+      } catch (error) {
+        onFail(error);
+      }
+    };
+    void start();
     return () => {
       stop();
     };

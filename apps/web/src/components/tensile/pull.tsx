@@ -138,9 +138,11 @@ export function Pull({ again, className }: { again: string; className?: string }
       picture.src = src;
       return picture.decode();
     });
-    void Promise.all(pictures).then(() => {
+    const startWhenDrawn = async () => {
+      await Promise.all(pictures);
       if (!isGone) pull(900);
-    });
+    };
+    void startWhenDrawn();
     return () => {
       isGone = true;
       cancelAnimationFrame(running.current);

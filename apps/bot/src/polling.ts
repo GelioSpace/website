@@ -23,16 +23,19 @@ const { bot, everyMinute, publishMenus } = createBot({ token, superadmins, datab
 
 // Without this, one failed reply, say to someone who has blocked the bot, stops it for everybody.
 // Only the cause is written down: the context around it holds the token and the message.
-bot.catch(({ error, ctx }) => {
+bot.errorHandler = ({ error, ctx }) => {
   report(`Update ${ctx.update.update_id}`, error);
-});
+};
 
 // Marks expire by themselves, and the pinned message has to follow.
-const clock = setInterval(() => {
-  everyMinute().catch((error: unknown) => {
+async function tick() {
+  try {
+    await everyMinute();
+  } catch (error) {
     report('Updating the board', error);
-  });
-}, 60_000);
+  }
+}
+const clock = setInterval(() => void tick(), 60_000);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {

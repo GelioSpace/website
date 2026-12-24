@@ -22,17 +22,23 @@ const thermometer = home && homeAssistantThermometer(home);
 const backups = new Backups(path);
 const database = backups.aroundMigration(() => sqliteDatabase(path, migrations));
 
+type Thermometer = NonNullable<typeof thermometer>;
+
+async function copyTemperature(from: Thermometer): Promise<void> {
+  try {
+    await syncTemperature(database, from);
+  } catch (error) {
+    report('Copying the temperature', error);
+  }
+}
+
 function everyMinute(): void {
   try {
     backups.daily(Date.now());
   } catch (error) {
     report('Copying the database', error);
   }
-  if (thermometer) {
-    syncTemperature(database, thermometer).catch((error: unknown) => {
-      report('Copying the temperature', error);
-    });
-  }
+  if (thermometer) void copyTemperature(thermometer);
 }
 
 everyMinute();

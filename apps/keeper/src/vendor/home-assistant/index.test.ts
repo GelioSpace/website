@@ -46,7 +46,12 @@ it.each([
   ['Fahrenheit', { ...good('68'), attributes: { unit_of_measurement: '°F' } }, 'unexpected answer'],
 ])('refuses %s, without the token in the message', async (_, answer, message) => {
   answers[office] = answer;
-  const failure: unknown = await thermometer('office').catch((error: unknown) => error);
+  let failure: unknown;
+  try {
+    await thermometer('office');
+  } catch (error) {
+    failure = error;
+  }
   expect(String(failure)).toContain(`${office}: ${message}`);
   expect(String(failure)).not.toContain('secret');
 });

@@ -21,6 +21,7 @@
     "@next/eslint-plugin-next": "^16.5.3",
     "@types/node": "catalog:",
     "eslint": "^10.17.0",
+    "eslint-plugin-promise": "^7.3.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "prettier": "^3.10.3",
     "turbo": "2.11.17",

@@ -40,9 +40,6 @@ it('leaves the old reading when a sensor goes silent', async () => {
 
 it('reports a broken sensor and still saves the other one', async () => {
   readings.office = new Error('office: HTTP 404');
-  const failure: unknown = await syncTemperature(database, thermometer).catch(
-    (error: unknown) => error,
-  );
-  expect(String(failure)).toContain('office: HTTP 404');
+  await expect(syncTemperature(database, thermometer)).rejects.toThrow('office: HTTP 404');
   expect((await rows()).map(({ place }) => place)).toEqual(['downstairs']);
 });

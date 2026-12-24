@@ -34,10 +34,15 @@ export function stickerCommands(
     const { username } = ctx.me;
     if (username === undefined) throw new Error('Telegram did not say what the bot is called');
     drawn ??= drawStickers(templates, username);
-    const { color, bw } = await drawn.catch((error: unknown) => {
+    let stickers: Stickers;
+    try {
+      stickers = await drawn;
+    } catch (error) {
+      // A failure is not kept: the next /qr draws again.
       drawn = undefined;
       throw error;
-    });
+    }
+    const { color, bw } = stickers;
     await ctx.reply(t('Stickers.color'));
     await ctx.replyWithMediaGroup(documents(color));
     await ctx.reply(t('Stickers.bw'));

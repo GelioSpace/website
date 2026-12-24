@@ -77,7 +77,12 @@ it('does not put names and links into errors, which end up in the log', async ()
       .values({ id: 1, name: 'Аня', inviteLink: 'https://t.me/+x' });
   };
   await add();
-  const error: unknown = await add().catch((failure: unknown) => failure);
+  let error: unknown;
+  try {
+    await add();
+  } catch (failure) {
+    error = failure;
+  }
   expect(inspect(error)).toContain('UNIQUE constraint failed');
   expect(inspect(error)).not.toMatch(/Аня|t\.me/);
 });
@@ -98,9 +103,12 @@ it('names the migrations the keeper has not applied when it gives up', async () 
   cpSync(join(migrations, first), join(directory, 'old', first), { recursive: true });
   const path = join(directory, 'shared.db');
   sqliteDatabase(path, join(directory, 'old'));
-  const failure: unknown = await currentSqliteDatabase(path, migrations, { patience: 0 }).catch(
-    (error: unknown) => error,
-  );
+  let failure: unknown;
+  try {
+    await currentSqliteDatabase(path, migrations, { patience: 0 });
+  } catch (error) {
+    failure = error;
+  }
   expect(String(failure)).toContain(rest.join(', '));
   expect(String(failure)).not.toContain(first);
 });
