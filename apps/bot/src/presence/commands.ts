@@ -191,10 +191,11 @@ export class Presence {
   }
 
   /** Answers with who is there, as much of it as this person and this chat may see. */
-  /** Who is there, with the buttons where they belong. A lead line goes above it. */
-  async show(ctx: Context, lead?: string): Promise<void> {
+  /** Who is there, with the buttons where they belong. Other text may go above and below it. */
+  async show(ctx: Context, { lead, tail }: { lead?: string; tail?: string } = {}): Promise<void> {
     const { text, keyboard } = await this.#view(ctx);
-    await ctx.reply(lead === undefined ? text : `${lead}\n\n${text}`, {
+    const parts = [lead, text, tail].filter((part) => part !== undefined);
+    await ctx.reply(parts.join('\n\n'), {
       ...(keyboard === undefined ? {} : { reply_markup: keyboard }),
     });
   }

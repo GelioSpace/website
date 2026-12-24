@@ -1,5 +1,5 @@
 import { coordinates, links, openDay, walkFromMetroMinutes } from '@geliospace/space';
-import { Bot } from 'grammy';
+import { Bot, type Context } from 'grammy';
 
 import { Board } from './board/board.ts';
 import { boardCommands } from './board/commands.ts';
@@ -37,41 +37,60 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
   const presence = new Presence(presenceStore, residents, board);
   const membership = new Membership(bot.api, residents, presenceStore, board);
 
-  bot.command(['start', 'help'], async (ctx) => {
+  /** Everything the bot can do, for the role of whoever asks. In a group only what everyone can use. */
+  const help = async (ctx: Context) => {
     const t = translatorFor(ctx);
     const person = personOf(ctx);
-    const isResident = await residents.has(person?.id);
+    const isPrivate = ctx.chat?.type === 'private';
+    await ctx.reply(
+      [
+        t('Bot.help', { chat: links.chat }),
+        ...(isPrivate && (await residents.has(person?.id)) ? [t('Bot.helpResidents')] : []),
+        ...(isPrivate && residents.isSuperadmin(person?.id) ? [t('Bot.helpSuperadmins')] : []),
+      ].join('\n\n'),
+    );
+  };
+
+  bot.command('help', async (ctx) => {
+    const person = personOf(ctx);
+    if (ctx.chat.type === 'private' && person !== undefined) {
+      await publishMenu(ctx.api, person.id, await residents.roleOf(person.id));
+    }
+    await help(ctx);
+  });
+
+  bot.command('start', async (ctx) => {
+    const t = translatorFor(ctx);
+    const person = personOf(ctx);
+    if (ctx.chat.type !== 'private' || person === undefined) {
+      await help(ctx);
+      return;
+    }
     // The sticker inside the door opens ?start=bye.
-    if (ctx.chat.type === 'private' && ctx.match === 'bye' && person !== undefined) {
+    if (ctx.match === 'bye') {
       await ctx.reply(await presence.leave(ctx, person));
       await board.sync();
       return;
     }
-    if (ctx.chat.type === 'private' && ctx.match === 'notify') {
+    if (ctx.match === 'notify') {
       await ctx.reply(await presence.waitInPrivate(ctx));
       return;
     }
     // The sticker at the door opens t.me/<bot>?start=here, the pinned message may open ?start=who.
-    if (ctx.chat.type === 'private' && (ctx.match === 'here' || ctx.match === 'who')) {
-      if (ctx.match === 'here' && isResident && person !== undefined) {
+    if (ctx.match === 'here' || ctx.match === 'who') {
+      if (ctx.match === 'here' && (await residents.has(person.id))) {
         await ctx.reply(await presence.arrive(ctx, person));
         await board.sync();
       }
       await presence.show(ctx);
       return;
     }
-    const isPrivate = ctx.chat.type === 'private';
-    if (isPrivate && person !== undefined) {
-      await publishMenu(ctx.api, person.id, await residents.roleOf(person.id));
-    }
-    await ctx.reply(
-      [
-        t('Bot.start', { chat: links.chat }),
-        ...(isPrivate && isResident ? [t('Bot.startResidents')] : []),
-        ...(isPrivate && residents.isSuperadmin(person?.id) ? [t('Bot.startSuperadmins')] : []),
-      ].join('\n\n'),
-    );
-    if (isPrivate) await presence.show(ctx);
+    await publishMenu(ctx.api, person.id, await residents.roleOf(person.id));
+    // One message: first what people come for, whether anyone is there, then how to say they are coming.
+    await presence.show(ctx, {
+      lead: t('Bot.start'),
+      tail: `${t('Bot.startComing')}\n\n${t('Bot.startLinks')}`,
+    });
   });
 
   bot.command('when', async (ctx) => {
@@ -117,7 +136,7 @@ export function createBot({ token, superadmins, database }: BotOptions): Geliosp
   // Anything else in private, a greeting or a command the bot does not know, gets the buttons instead of
   // silence. In a group the bot keeps quiet, since most of what is written there is not for it.
   bot.chatType('private').on('message', async (ctx) => {
-    await presence.show(ctx, translatorFor(ctx)('Bot.unknown'));
+    await presence.show(ctx, { lead: translatorFor(ctx)('Bot.unknown') });
   });
 
   return {

@@ -60,8 +60,7 @@ describe('bot', () => {
       [anya, true, false],
       [boss, true, true],
     ] as const) {
-      await tg.say(person, '/start');
-      const help = tg.messages.at(-2)?.text ?? '';
+      const help = (await tg.say(person, '/help')) ?? '';
       expect([help.includes('/here 22:00'), help.includes('/residents')]).toEqual([
         resident,
         superadmin,
@@ -69,6 +68,23 @@ describe('bot', () => {
     }
     await tg.say(boss, '/start', publicChat);
     expect(tg.last(publicChat)?.text).not.toContain('/residents');
+  });
+
+  it('starts with one message: who is there, how to say you are coming, and the buttons', async () => {
+    await tg.addResident(anya);
+    for (const [person, button] of [
+      [guest, 'Зайду сегодня'],
+      [anya, 'Я тут'],
+    ] as const) {
+      const before = tg.messages.length;
+      const text = await tg.say(person, '/start');
+      expect(tg.messages.length - before).toBe(1);
+      expect(text).toMatch(
+        /^Это бот Гелиоспейса\.\n\nНикто не отметился[^]*\/coming к 19 паять[^]*\/help/,
+      );
+      const buttons = tg.last(person)?.keyboard?.inline_keyboard.flat() ?? [];
+      expect(buttons.map(({ text: label }) => label)).toContain(button);
+    }
   });
 
   it.each(['привет', '/hello'])('answers "%s" in private with the buttons', async (text) => {
