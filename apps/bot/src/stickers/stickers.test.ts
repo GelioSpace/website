@@ -55,33 +55,41 @@ describe('/qr', () => {
     expect(await tg.say(anya, '/qr')).toMatch(/^Здесь я не умею рисовать стикеры/);
   });
 
-  it('gives colour stickers and a black and white sheet, with codes that lead to this bot', async () => {
-    const tg = await telegram({ stickers: templates });
-    await tg.addResident(anya);
-    await tg.say(anya, '/qr');
-    const [color, bw] = await sent(tg);
-    expect(color?.map(({ filename }) => filename)).toEqual([
-      'geliospace-here-color.pdf',
-      'geliospace-bye-color.pdf',
-      'geliospace-here-color.png',
-      'geliospace-bye-color.png',
-    ]);
-    const png = (name: string) => color?.find(({ filename }) => filename === name)?.bytes;
-    expect(readCode(png('geliospace-here-color.png') ?? new Uint8Array())).toBe(
-      'https://t.me/geliospace_test_bot?start=here',
-    );
-    expect(readCode(png('geliospace-bye-color.png') ?? new Uint8Array())).toBe(
-      'https://t.me/geliospace_test_bot?start=bye',
-    );
-    expect(bw?.map(({ filename }) => filename)).toEqual([
-      'geliospace-a4-bw.pdf',
-      'geliospace-here-bw.pdf',
-      'geliospace-bye-bw.pdf',
-    ]);
-    const sheet = await PDFDocument.load(bw?.[0]?.bytes ?? new Uint8Array());
-    const [page] = sheet.getPages();
-    expect([Math.round(page?.getWidth() ?? 0), Math.round(page?.getHeight() ?? 0)]).toEqual([
-      595, 842,
-    ]);
-  });
+  // Drawing six pictures and reading their codes back takes about a second here, and a slow CI
+  // runner is three times slower than that.
+  it(
+    'gives colour stickers and a black and white sheet, with codes that lead to this bot',
+    {
+      timeout: 20_000,
+    },
+    async () => {
+      const tg = await telegram({ stickers: templates });
+      await tg.addResident(anya);
+      await tg.say(anya, '/qr');
+      const [color, bw] = await sent(tg);
+      expect(color?.map(({ filename }) => filename)).toEqual([
+        'geliospace-here-color.pdf',
+        'geliospace-bye-color.pdf',
+        'geliospace-here-color.png',
+        'geliospace-bye-color.png',
+      ]);
+      const png = (name: string) => color?.find(({ filename }) => filename === name)?.bytes;
+      expect(readCode(png('geliospace-here-color.png') ?? new Uint8Array())).toBe(
+        'https://t.me/geliospace_test_bot?start=here',
+      );
+      expect(readCode(png('geliospace-bye-color.png') ?? new Uint8Array())).toBe(
+        'https://t.me/geliospace_test_bot?start=bye',
+      );
+      expect(bw?.map(({ filename }) => filename)).toEqual([
+        'geliospace-a4-bw.pdf',
+        'geliospace-here-bw.pdf',
+        'geliospace-bye-bw.pdf',
+      ]);
+      const sheet = await PDFDocument.load(bw?.[0]?.bytes ?? new Uint8Array());
+      const [page] = sheet.getPages();
+      expect([Math.round(page?.getWidth() ?? 0), Math.round(page?.getHeight() ?? 0)]).toEqual([
+        595, 842,
+      ]);
+    },
+  );
 });

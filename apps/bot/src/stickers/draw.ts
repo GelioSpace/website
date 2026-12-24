@@ -156,7 +156,8 @@ function onPng(template: Uint8Array, layout: Layout, code: Modules, ink: string)
       }
     }
   });
-  return PNG.sync.write(image);
+  // Trying every row filter, as pngjs does by default, takes five times longer for a file 20% smaller.
+  return PNG.sync.write(image, { filterType: 1 });
 }
 
 const a4 = { width: 210, height: 297 };
