@@ -74,7 +74,7 @@ describe('bot', () => {
     await tg.addResident(anya);
     for (const [person, button] of [
       [guest, 'Зайду сегодня'],
-      [anya, 'Я тут'],
+      [anya, 'Я в ангаре'],
     ] as const) {
       const before = tg.messages.length;
       const text = await tg.say(person, '/start');

@@ -104,13 +104,13 @@ describe('checking in', () => {
 describe('buttons in private', () => {
   it('check in, let guests in, shut the door and leave, in the same message', async () => {
     await tg.say(anya, '/who');
-    await tg.press(anya, 'Гостям можно');
+    await tg.press(anya, 'Открыть для гостей');
     expect(tg.last(anya)?.text).toBe(
       'Открыто для гостей с 19:00 (Аня).\n\nВ ангаре:\nАня, примерно до 23:00',
     );
     await tg.press(anya, 'Закрыть для гостей');
     expect(tg.last(anya)?.text).toBe('В ангаре:\nАня, примерно до 23:00');
-    await tg.press(anya, 'Меня нет');
+    await tg.press(anya, 'Снять отметку');
     expect(tg.last(anya)?.text).toBe('Никто не отметился.');
     expect(tg.messages).toHaveLength(1);
   });
@@ -122,7 +122,7 @@ describe('buttons in private', () => {
     expect(await tg.say(bob, '/who')).toContain('Bob, к 21:30');
     await tg.say(anya, '/here 2:00');
     await tg.say(anya, '/who');
-    await tg.press(anya, 'Я тут');
+    await tg.press(anya, 'Я в ангаре');
     expect((await tg.press(anya, 'Зайду сегодня')).text).toContain('и так отмечены');
     expect(await tg.say(anya, '/who')).toContain('Аня, примерно до 02:00');
   });
@@ -134,7 +134,7 @@ describe('buttons in private', () => {
         .last(guest)
         ?.keyboard?.inline_keyboard.flat()
         .map(({ text }) => text),
-    ).toEqual(['Зайду сегодня', 'Меня нет', 'Сообщить, когда откроют']);
+    ).toEqual(['Зайду сегодня', 'Снять отметку', 'Сообщить, когда откроют']);
     const answer = await tg.press(guest, 'Зайду сегодня');
     expect(answer).toMatchObject({ show_alert: true });
     expect(tg.last(guest)?.text).toContain('Сегодня собираются прийти: 1');
@@ -215,7 +215,7 @@ describe('leaving', () => {
     await tg.say(anya, '/here 21:00');
     at('20:50');
     await tg.everyMinute();
-    await tg.press(anya, 'Меня нет');
+    await tg.press(anya, 'Снять отметку');
     expect(await marks()).toEqual([]);
   });
 

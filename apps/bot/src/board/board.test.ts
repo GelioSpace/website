@@ -47,7 +47,7 @@ describe('the board', () => {
 
   it('follows people without writing to the chat or naming them', async () => {
     await press(guest, 'Зайду сегодня');
-    await press(anya, 'Я тут');
+    await press(anya, 'Я в ангаре');
     expect(board().text).toBe(
       'Сейчас в ангаре кто-то есть, но для гостей не открыто. Хотите зайти, спросите в чате.\nСегодня собираются прийти: 1',
     );
@@ -80,7 +80,7 @@ describe('the board', () => {
   });
 
   it('answers "who is there" to each person according to what they may know', async () => {
-    await press(anya, 'Я тут');
+    await press(anya, 'Я в ангаре');
     expect((await press(bob, 'Кто там?')).text).toContain('Аня');
     expect((await press(guest, 'Кто там?')).text).not.toContain('Аня');
   });
@@ -94,20 +94,23 @@ describe('the board', () => {
     });
   });
 
-  it.each(['Я тут', 'Гостям можно'])('refuses a guest who presses "%s"', async (label) => {
-    expect((await press(guest, label)).text).toMatch(/^Это для резидентов/);
-    expect(board().text).toMatch(/^Сейчас в ангаре никто не отметился/);
-  });
+  it.each(['Я в ангаре', 'Открыть для гостей'])(
+    'refuses a guest who presses "%s"',
+    async (label) => {
+      expect((await press(guest, label)).text).toMatch(/^Это для резидентов/);
+      expect(board().text).toMatch(/^Сейчас в ангаре никто не отметился/);
+    },
+  );
 
   it.each(locales)('fits every pop-up into the 200 characters of Telegram (%s)', async (locale) => {
     const speaks = (person: typeof anya) => ({ ...person, language_code: locale });
     for (const [person, label] of [
       [guest, 'Зайду сегодня'],
-      [guest, 'Я тут'],
+      [guest, 'Я в ангаре'],
       [guest, 'Кто там?'],
-      [guest, 'Меня нет'],
+      [guest, 'Снять отметку'],
       [anya, 'Зайду сегодня'],
-      [anya, 'Гостям можно'],
+      [anya, 'Открыть для гостей'],
       [guest, 'Зайду сегодня'],
       [anya, 'Зайду сегодня'],
       [anya, 'Закрыть для гостей'],
@@ -121,8 +124,8 @@ describe('the board', () => {
 
 describe('being open for guests', () => {
   it('is announced once and taken back when it is over', async () => {
-    await press(anya, 'Гостям можно');
-    await press(bob, 'Я тут');
+    await press(anya, 'Открыть для гостей');
+    await press(bob, 'Я в ангаре');
     await tg.everyMinute();
     expect(inChat()).toHaveLength(2);
     expect(inChat()[1]?.text).toMatch(/^☀️ Открыто для гостей/);
@@ -133,16 +136,16 @@ describe('being open for guests', () => {
   });
 
   it('ends with the last person who leaves or is forgotten', async () => {
-    await press(anya, 'Гостям можно');
+    await press(anya, 'Открыть для гостей');
     await tg.say(bob, '/here 20:00');
-    await press(anya, 'Меня нет');
+    await press(anya, 'Снять отметку');
     expect(board().text).toMatch(/^☀️ Открыто/);
     vi.setSystemTime(Date.parse('2026-12-19T16:00:00Z'));
     await tg.everyMinute();
     expect(board().text).toMatch(/^Сейчас в ангаре никто не отметился/);
     expect(inChat()[1]?.text).toMatch(/уже закрыто/);
     // The next person to come does not open the door by accident.
-    await press(bob, 'Я тут');
+    await press(bob, 'Я в ангаре');
     expect(board().text).toMatch(/^Сейчас в ангаре кто-то есть/);
   });
 
@@ -155,7 +158,7 @@ describe('being open for guests', () => {
 
   it('is announced later if Telegram refused the first time', async () => {
     tg.refusals.set('sendMessage', { code: 500, description: 'Internal Server Error' });
-    await expect(press(anya, 'Гостям можно')).rejects.toThrow('Refused');
+    await expect(press(anya, 'Открыть для гостей')).rejects.toThrow('Refused');
     tg.refusals.clear();
     await tg.everyMinute();
     expect(inChat()).toHaveLength(2);
@@ -165,7 +168,7 @@ describe('being open for guests', () => {
 describe('trouble with the chat', () => {
   it('catches up after Telegram asked to slow down', async () => {
     tg.refusals.set('editMessageText', { code: 429, description: 'Too Many Requests' });
-    await press(anya, 'Я тут');
+    await press(anya, 'Я в ангаре');
     expect(board().text).toMatch(/^Сейчас в ангаре никто/);
     tg.refusals.clear();
     await tg.everyMinute();
@@ -192,7 +195,7 @@ it('goes on working in private after the bot was removed from the chat', async (
 describe('/board', () => {
   it('moves the board and leaves the old one without buttons', async () => {
     const old = board();
-    await press(anya, 'Гостям можно');
+    await press(anya, 'Открыть для гостей');
     await tg.say(boss, '/board', publicChat);
     expect(board().id).not.toBe(old.id);
     expect(old).toMatchObject({ text: expect.stringMatching(/больше не обновляется/) as string });
@@ -204,7 +207,7 @@ describe('/board', () => {
   it('stays in the topic where it was asked for', async () => {
     const topic = { is_topic_message: true, message_thread_id: 55 };
     await tg.say(boss, '/board', publicChat, topic);
-    await press(anya, 'Гостям можно');
+    await press(anya, 'Открыть для гостей');
     const sent = tg.calls.filter(({ method }) => method === 'sendMessage').slice(-2);
     expect(sent.map(({ payload }) => payload['message_thread_id'])).toEqual([55, 55]);
   });
