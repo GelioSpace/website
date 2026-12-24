@@ -32,6 +32,7 @@ Before a pull request run `pnpm check`: types, tests, lint and formatting, the s
 | ---------------------------------------- | -------------------------------------------------------------------------- |
 | [`apps/web`](apps/web)                   | The website: Next.js, next-intl, Tailwind, shadcn                          |
 | [`apps/bot`](apps/bot)                   | The Telegram bot that knows who is in the hangar: grammY                   |
+| [`apps/miniapp`](apps/miniapp)           | The bot's app that opens inside Telegram: React, Vite                      |
 | [`apps/keeper`](apps/keeper)             | Looks after the database and brings in the temperature from Home Assistant |
 | [`packages/database`](packages/database) | The SQLite database the apps share: Drizzle                                |
 | `packages/space`                         | Facts that are the same in every language: address, hours, links           |

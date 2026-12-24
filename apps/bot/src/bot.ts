@@ -1,12 +1,17 @@
 import { coordinates, links, openDay, walkFromMetroMinutes } from '@geliospace/space';
 import { Bot, type ApiClientOptions, type Context } from 'grammy';
 
+import type { Hono } from 'hono';
+
 import { Board } from './board/board.ts';
 import { boardCommands } from './board/commands.ts';
 import { BoardStore } from './board/store.ts';
 import { publishMenu } from './commands.ts';
 import type { Database } from '@geliospace/database';
+import { miniappApi } from './miniapp/api.ts';
+import { AppButton } from './miniapp/button.ts';
 import { translatorFor, translatorForLanguage } from './messages.ts';
+import { PresenceActions } from './presence/actions.ts';
 import { personOf, Presence } from './presence/commands.ts';
 import { PresenceStore } from './presence/store.ts';
 import { residentsCommands } from './residents/commands.ts';
@@ -22,6 +27,8 @@ export interface BotOptions {
   database: Database;
   /** The pictures for /qr. The worker has no files next to it, so it goes without. */
   stickers?: StickerTemplates;
+  /** Where people's phones find the app, https only. Without it there is no app and no button. */
+  appUrl?: string;
   /** How requests reach Telegram. Tests answer them in Telegram's place. */
   client?: ApiClientOptions;
 }
@@ -30,6 +37,8 @@ export interface GeliospaceBot {
   bot: Bot;
   /** Marks expire by themselves, so the pinned message has to be looked at about once a minute. */
   everyMinute: () => Promise<void>;
+  /** What the app asks, under /api. */
+  miniappApi: Hono;
   /** Gives every resident and superadmin their own menu, for when the list changed while the bot was off. */
   publishMenus: () => Promise<void>;
 }
@@ -40,13 +49,16 @@ export function createBot({
   superadmins,
   database,
   stickers,
+  appUrl,
   client,
 }: BotOptions): GeliospaceBot {
   const bot = new Bot(token, client === undefined ? {} : { client });
   const residents = new Residents(database, superadmins);
   const presenceStore = new PresenceStore(database);
-  const board = new Board(bot.api, new BoardStore(database), presenceStore, residents);
-  const presence = new Presence(presenceStore, residents, board);
+  const appButton = new AppButton(bot, appUrl);
+  const board = new Board(bot.api, new BoardStore(database), presenceStore, residents, appButton);
+  const actions = new PresenceActions(bot.api, presenceStore);
+  const presence = new Presence(presenceStore, residents, board, actions, appButton);
   const membership = new Membership(bot.api, residents, presenceStore, board);
 
   /** Everything the bot can do, for the role of whoever asks. In a group only what everyone can use. */
@@ -154,7 +166,10 @@ export function createBot({
 
   return {
     bot,
+    miniappApi: miniappApi({ bot, token, residents, store: presenceStore, actions, board }),
     everyMinute: async () => {
+      // The board's link to the app holds the bot's name.
+      await bot.init();
       await board.sync();
       await presence.askWhoIsLeaving(bot.api);
       await board.remindOnSunday(Date.now());

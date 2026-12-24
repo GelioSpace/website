@@ -1,0 +1,30 @@
+{
+  "name": "@geliospace/miniapp",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./contract": "./src/contract.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@geliospace/i18n": "workspace:*",
+    "@geliospace/space": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "use-intl": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@geliospace/typescript-config": "workspace:*",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "catalog:",
+    "vite": "^8.4.4",
+    "vitest": "catalog:"
+  }
+}

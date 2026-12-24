@@ -31,6 +31,10 @@ export default defineConfig(
     },
   },
   {
+    files: ['apps/miniapp/**/*.{ts,tsx}'],
+    extends: [reactHooks.configs.flat['recommended-latest']],
+  },
+  {
     files: ['apps/web/**/*.{ts,tsx}'],
     extends: [next.configs['core-web-vitals'], reactHooks.configs.flat['recommended-latest']],
     settings: { next: { rootDir: 'apps/web' } },

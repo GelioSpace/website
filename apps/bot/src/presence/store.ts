@@ -90,6 +90,14 @@ export class PresenceStore {
       .onConflictDoUpdate({ target: waiting.id, set: { language, until } });
   }
 
+  async isWaiting(id: number, now: number): Promise<boolean> {
+    const rows = await this.#database
+      .select()
+      .from(waiting)
+      .where(and(eq(waiting.id, id), gt(waiting.until, now)));
+    return rows.length > 0;
+  }
+
   /** Everyone who still waits, removed in the same step: two openings at once tell nobody twice. */
   async takeWaiting(now: number): Promise<{ id: number; language: string | null }[]> {
     const taken = await this.#database

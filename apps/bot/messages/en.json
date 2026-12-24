@@ -61,7 +61,8 @@
       "close": "Close for guests",
       "who": "Who's there?",
       "notify": "Tell me when it opens",
-      "stay": "2 more hours"
+      "stay": "2 more hours",
+      "app": "Open the app"
     },
     "plan": "Plans: {note}.",
     "withNote": "{person}: {note}",

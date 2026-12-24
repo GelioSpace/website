@@ -17,3 +17,11 @@ http://gelio.space {
 	redir @browser https://{host}{uri} permanent
 	import geliospace
 }
+
+# The app inside Telegram. The bot hands it out, see "The app" in README.md.
+https://app.gelio.space {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3010 {
+		lb_try_duration 20s
+	}
+}

@@ -8,8 +8,9 @@
     "typegen": { "outputs": ["next-env.d.ts", ".next/types/**"] },
     "typecheck": { "dependsOn": ["transit", "typegen"] },
     "test": { "dependsOn": ["transit"] },
+    // The bot hands out the built app, so an app is built after the packages it uses.
     "build": {
-      "dependsOn": ["transit"],
+      "dependsOn": ["transit", "^build"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
     },
     // Writes to .next as well, so it must not run next to build.

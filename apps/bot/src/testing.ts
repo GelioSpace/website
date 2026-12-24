@@ -17,12 +17,15 @@ import { botInfo, boss, deputy } from './fixtures.ts';
 
 export { anya, bob, boss, deputy, guest, publicChat, residentsChat } from './fixtures.ts';
 
+export const testToken = '1:test';
+
 const migrations = joinPath(import.meta.dirname, '../../../packages/database/migrations');
 
 const buttonSchema = z.object({
   text: z.string(),
   callback_data: z.string().optional(),
   url: z.string().optional(),
+  web_app: z.object({ url: z.string() }).optional(),
 });
 const keyboardSchema = z.object({ inline_keyboard: z.array(z.array(buttonSchema)) });
 export type Keyboard = z.infer<typeof keyboardSchema>;
@@ -66,7 +69,10 @@ interface Call {
 }
 
 /** The bot together with a Telegram that remembers messages, so that a test can tell a whole story. */
-export async function telegram({ stickers }: { stickers?: StickerTemplates } = {}) {
+export async function telegram({
+  stickers,
+  appUrl,
+}: { stickers?: StickerTemplates; appUrl?: string } = {}) {
   const database = sqliteDatabase(':memory:', migrations);
 
   const messages: Message[] = [];
@@ -176,11 +182,12 @@ export async function telegram({ stickers }: { stickers?: StickerTemplates } = {
   if (address === null || typeof address === 'string')
     throw new Error('The fake Telegram has no port');
 
-  const { bot, everyMinute, publishMenus } = createBot({
-    token: '1:test',
+  const { bot, everyMinute, publishMenus, miniappApi } = createBot({
+    token: testToken,
     superadmins: [boss.id, deputy.id],
     database,
     ...(stickers === undefined ? {} : { stickers }),
+    ...(appUrl === undefined ? {} : { appUrl }),
     client: { apiRoot: `http://127.0.0.1:${String(address.port)}` },
   });
   bot.botInfo = botInfo;
@@ -221,6 +228,8 @@ export async function telegram({ stickers }: { stickers?: StickerTemplates } = {
   };
 
   return {
+    bot,
+    miniappApi,
     api: bot.api,
     database,
     everyMinute,

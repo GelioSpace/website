@@ -1,5 +1,6 @@
 import { GrammyError, type Api } from 'grammy';
 
+import type { AppButton } from '../miniapp/button.ts';
 import { translator } from '../messages.ts';
 import type { PresenceStore, Status } from '../presence/store.ts';
 import type { Residents } from '../residents/store.ts';
@@ -21,12 +22,20 @@ export class Board {
   readonly #store: BoardStore;
   readonly #presence: PresenceStore;
   readonly #residents: Residents;
+  readonly #appButton: AppButton;
 
-  constructor(api: Api, store: BoardStore, presence: PresenceStore, residents: Residents) {
+  constructor(
+    api: Api,
+    store: BoardStore,
+    presence: PresenceStore,
+    residents: Residents,
+    appButton: AppButton,
+  ) {
     this.#api = api;
     this.#store = store;
     this.#presence = presence;
     this.#residents = residents;
+    this.#appButton = appButton;
   }
 
   async isBoard(chatId: number | undefined, messageId: number | undefined): Promise<boolean> {
@@ -42,7 +51,7 @@ export class Board {
     const { message_id: messageId } = await this.#api.sendMessage(place.chatId, text, {
       ...inTopic(place),
       disable_notification: true,
-      reply_markup: boardKeyboard(t, status.open),
+      reply_markup: boardKeyboard(t, status.open, this.#appButton.inGroup(t)),
     });
     const announcementId = previous?.chatId === place.chatId ? previous.announcementId : null;
     await this.#store.set({ ...place, messageId, text, announcementId });
@@ -64,7 +73,7 @@ export class Board {
     const text = describeInPublic(t, status, await this.#residents.ids());
     if (text === board.text) return true;
     const result = await this.#edit(board.chatId, board.messageId, text, {
-      reply_markup: boardKeyboard(t, status.open),
+      reply_markup: boardKeyboard(t, status.open, this.#appButton.inGroup(t)),
     });
     if (result === 'done') await this.#store.setText(board.messageId, text);
     // Somebody deleted the message or removed the bot. A superadmin can post a new one.

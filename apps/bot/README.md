@@ -45,6 +45,19 @@ private is answered with the buttons; in a group it keeps quiet.
   long somebody stays is not shown.
 - Nobody is tracked: people check in themselves, marks expire, expired marks are deleted.
 
+## The app
+
+With `APP_URL` set, the bot also hands out [the app](../miniapp) that opens inside Telegram, and answers
+what it asks (`src/miniapp`). Commands, buttons and the app all go through `src/presence/actions.ts`, so
+the rules are written once.
+
+- Every request carries `initData`, which Telegram signs with the bot's token. The bot checks the
+  signature, turns it down after a day, and looks up each time whether the person is a resident.
+- The app shows no more than the bot tells the same person: a guest gets no names.
+- In private the button opens the app itself. Telegram refuses such a button in groups, so on the board it
+  is a link, and only after the app is set up in @BotFather: see
+  [deploy/README.md](../../deploy/README.md#the-app).
+
 ## On Cloudflare Workers
 
 Create the D1 database first, as [the keeper](../keeper/README.md#on-cloudflare-workers) says. Then, in
@@ -55,5 +68,7 @@ pnpm wrangler secret put BOT_TOKEN        # and WEBHOOK_SECRET, SUPERADMIN_IDS
 pnpm deploy:worker
 pnpm webhook:set                          # points Telegram at the worker
 ```
+
+For the app add its address, which is the worker's own, as the variable `APP_URL`.
 
 `webhook:set` reads `BOT_TOKEN`, `WEBHOOK_URL` and `WEBHOOK_SECRET` from `.env`.

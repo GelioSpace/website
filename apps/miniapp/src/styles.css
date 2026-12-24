@@ -1,0 +1,192 @@
+/* The colours come from the person's Telegram theme and follow it. After the comma is what an ordinary
+   browser and an old Telegram get. */
+:root {
+  --page: var(--tg-theme-secondary-bg-color, #efeff4);
+  --card: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #fff));
+  --text: var(--tg-theme-text-color, #1c1c1e);
+  --hint: var(--tg-theme-subtitle-text-color, var(--tg-theme-hint-color, #6d6d72));
+  --link: var(--tg-theme-link-color, #0066cc);
+  --button: var(--tg-theme-button-color, #0066cc);
+  --button-text: var(--tg-theme-button-text-color, #fff);
+  --destructive: var(--tg-theme-destructive-text-color, #c62828);
+  --line: color-mix(in srgb, var(--hint) 30%, transparent);
+  /* The logo's two colours, for the one thing that should be seen from across the room. */
+  --sun: #ffcc00;
+  --charcoal: #2b2b2b;
+
+  color-scheme: var(--tg-color-scheme, light);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--page);
+  color: var(--text);
+  font:
+    1rem/1.4 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    'Noto Sans Armenian',
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+
+main {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: calc(
+      0.75rem + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)
+    )
+    calc(0.75rem + var(--tg-safe-area-inset-right, 0px))
+    calc(1.5rem + var(--tg-safe-area-inset-bottom, 0px))
+    calc(0.75rem + var(--tg-safe-area-inset-left, 0px));
+}
+
+section,
+.status,
+.problem {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+
+.status.open {
+  background: var(--sun);
+  color: var(--charcoal);
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1rem;
+}
+
+.mine {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--hint);
+  font-size: 0.875rem;
+}
+
+.problem {
+  border: 2px solid var(--destructive);
+}
+
+form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+/* At 16px and more iOS does not zoom into a field. */
+input {
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--page);
+  color: inherit;
+  font: inherit;
+}
+
+input[type='text'] {
+  flex: 1;
+  max-width: 65%;
+}
+
+input::placeholder {
+  color: var(--hint);
+  opacity: 1;
+}
+
+button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--button);
+  color: var(--button-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button.secondary {
+  background: color-mix(in srgb, var(--button) 15%, var(--card));
+  color: var(--text);
+}
+
+button.plain {
+  justify-self: start;
+  padding: 0;
+  background: none;
+  color: var(--link);
+}
+
+button.destructive {
+  color: var(--destructive);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--link);
+  outline-offset: 2px;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--line);
+}
+
+li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+li:last-child {
+  padding-bottom: 0;
+}
+
+li > .hint {
+  flex: none;
+}
+
+.note {
+  display: block;
+  color: var(--hint);
+  font-size: 0.875rem;
+}

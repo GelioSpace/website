@@ -14,10 +14,13 @@
   "dependencies": {
     "@geliospace/database": "workspace:*",
     "@geliospace/i18n": "workspace:*",
+    "@geliospace/miniapp": "workspace:*",
     "@geliospace/service": "workspace:*",
     "@geliospace/space": "workspace:*",
+    "@hono/node-server": "^2.1.13",
     "drizzle-orm": "catalog:",
     "grammy": "^1.48.0",
+    "hono": "^5.0.5",
     "pdf-lib": "^1.17.1",
     "pngjs": "^7.0.0",
     "qrcode": "^1.5.4",
