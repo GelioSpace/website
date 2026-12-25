@@ -2,11 +2,13 @@ import { defaultLocale, locales, type Locale } from '@geliospace/i18n';
 import { GrammyError, type Api } from 'grammy';
 import type { BotCommandScope } from 'grammy/types';
 
-import { translator } from './messages.ts';
+import { translator, type Translator } from './messages.ts';
 import { isUnreachable } from './telegram.ts';
 
 // Everyone sees this menu, so it holds what everyone can use.
 const everyone = ['who', 'coming', 'bye', 'when', 'where', 'help'] as const;
+/** In a group only the person who asks sees these and the answer. That somebody is coming is for all. */
+const onlyForSender: readonly string[] = ['who', 'when', 'where', 'help'];
 const residents = [
   'here',
   'coming',
@@ -35,9 +37,18 @@ export async function publishProfile(api: Api): Promise<void> {
       everyone.map((command) => ({ command, description: t(`Bot.commands.${command}`) })),
       language,
     );
+    await api.setMyCommands(groupMenu(t), { scope: { type: 'all_group_chats' }, ...language });
     await api.setMyDescription(t('Bot.description'), language);
     await api.setMyShortDescription(t('Bot.shortDescription'), language);
   }
+}
+
+function groupMenu(t: Translator) {
+  return everyone.map((command) => ({
+    command,
+    description: t(`Bot.commands.${command}`),
+    is_ephemeral: onlyForSender.includes(command),
+  }));
 }
 
 /**
@@ -55,10 +66,7 @@ export async function publishChatMenu(
       await api.deleteMyCommands({ scope });
     } else {
       const t = translator(language);
-      await api.setMyCommands(
-        everyone.map((command) => ({ command, description: t(`Bot.commands.${command}`) })),
-        { scope },
-      );
+      await api.setMyCommands(groupMenu(t), { scope });
     }
   } catch (error) {
     // The bot is no longer in that chat, so there is nobody to show a menu to.

@@ -36,6 +36,8 @@ const fieldsSchema = z.object({
   chat_id: z.coerce.number().optional(),
   user_id: z.coerce.number().optional(),
   message_id: z.coerce.number().optional(),
+  ephemeral_message_id: z.number().optional(),
+  ephemeral_message_parameters: z.object({ receiver_user_id: z.number() }).optional(),
   text: z.string().optional(),
   reply_markup: z.unknown().optional(),
   scope: z.object({ chat_id: z.number().optional() }).optional(),
@@ -60,6 +62,8 @@ interface Message {
   id: number;
   text: string;
   keyboard?: Keyboard;
+  /** The only person who sees it. */
+  onlyFor?: number;
 }
 
 interface Call {
@@ -126,13 +130,22 @@ export async function telegram({
       if (strangers.has(chatId)) {
         return refuse(403, "Forbidden: bot can't initiate conversation with a user");
       }
-      const message = { chatId, id: ++lastId, ...content(fields) };
+      const onlyFor = fields.ephemeral_message_parameters?.receiver_user_id;
+      const message = {
+        chatId,
+        id: ++lastId,
+        ...content(fields),
+        ...(onlyFor === undefined ? {} : { onlyFor }),
+      };
       messages.push(message);
       return accept({ message_id: message.id, date: 0, chat: { id: chatId }, text: message.text });
     }
-    if (method === 'editMessageText') {
+    if (method === 'editMessageText' || method === 'editEphemeralMessageText') {
+      const isEphemeral = method === 'editEphemeralMessageText';
+      const edited = isEphemeral ? fields.ephemeral_message_id : fields.message_id;
       const message = messages.find(
-        ({ chatId: chat, id }) => chat === chatId && id === fields.message_id,
+        ({ chatId: chat, id, onlyFor }) =>
+          chat === chatId && id === edited && (onlyFor !== undefined) === isEphemeral,
       );
       if (message === undefined) return refuse(400, 'Bad Request: message to edit not found');
       const next = content(fields);
@@ -221,6 +234,10 @@ export async function telegram({
     return last(chat)?.text;
   };
 
+  /** Picks a command from the menu that nobody else in the group sees. */
+  const whisper = (from: User, text: string, chat: Chat) =>
+    say(from, text, chat, { message_id: 0, ephemeral_message_id: ++lastId });
+
   /** Edits the last message somebody said, as Telegram's "Edit" does. */
   const edit = async (from: User, text: string, chat: Chat = privately(from)) => {
     await update({ edited_message: { ...written(from, chat, lastSaid, text), edit_date: 1 } });
@@ -242,6 +259,7 @@ export async function telegram({
     strangers,
     last,
     say,
+    whisper,
     edit,
     demote: () => (rights = undefined),
     service: (from: User, chat: Chat, content: object) =>
@@ -260,7 +278,15 @@ export async function telegram({
           from,
           chat_instance: '1',
           data: button.callback_data,
-          message: { message_id: on.id, date: 1, chat, text: on.text },
+          message: {
+            // Telegram gives such messages no usual number.
+            ...(on.onlyFor === undefined
+              ? { message_id: on.id }
+              : { message_id: 0, ephemeral_message_id: on.id, receiver_user: from }),
+            date: 1,
+            chat,
+            text: on.text,
+          },
         },
       });
       const popUp = calls.slice(before).find(({ method }) => method === 'answerCallbackQuery');

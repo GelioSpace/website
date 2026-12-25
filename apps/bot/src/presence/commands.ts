@@ -4,6 +4,8 @@ import type { User } from 'grammy/types';
 import type { Board } from '../board/board.ts';
 import type { AppButton } from '../miniapp/button.ts';
 import {
+  isOnlyForSender,
+  sameAudience,
   translatorFor,
   translatorForChat,
   translatorForLanguage,
@@ -207,6 +209,7 @@ export class Presence {
     const { text, keyboard } = await this.#view(ctx);
     const parts = [lead, text, tail].filter((part) => part !== undefined);
     await ctx.reply(parts.join('\n\n'), {
+      ...sameAudience(ctx),
       ...(keyboard === undefined ? {} : { reply_markup: keyboard }),
     });
   }
@@ -313,30 +316,33 @@ export class Presence {
     const { text, keyboard } = await this.#view(ctx);
     // Telegram refuses an edit that changes nothing.
     if (keyboard === undefined || ctx.msg?.text === text) return;
-    await ctx.editMessageText(text, { reply_markup: keyboard });
+    if (isOnlyForSender(ctx)) {
+      await ctx.editEphemeralMessageText(text, { reply_markup: keyboard });
+    } else {
+      await ctx.editMessageText(text, { reply_markup: keyboard });
+    }
   }
 
-  /** In a public chat the answer is for everyone who reads it, whoever asked. */
+  /** An answer the whole chat reads is for everyone in it, whoever asked. */
   async #view(ctx: BotContext) {
     const t = translatorForChat(ctx);
     const status = await this.#store.status(Date.now());
     const residentIds = await this.#residents.ids();
     const isPrivate = ctx.chat?.type === 'private';
+    const isPersonal = isPrivate || isOnlyForSender(ctx);
+    // The button that opens the app itself works in private chats only.
+    const appRow = isPrivate ? this.#appButton.inPrivate(t) : this.#appButton.inGroup(t);
     const isResidentsChat =
       ctx.chat !== undefined && ctx.chat.id === (await this.#residents.chatId());
-    if (isResidentsChat || (isPrivate && (await this.#residents.has(ctx.from?.id)))) {
+    if (isResidentsChat || (isPersonal && (await this.#residents.has(ctx.from?.id)))) {
       return {
         text: describeToResident(t, status, residentIds),
-        keyboard: residentKeyboard(
-          t,
-          status.open,
-          isPrivate ? this.#appButton.inPrivate(t) : this.#appButton.inGroup(t),
-        ),
+        keyboard: residentKeyboard(t, status.open, appRow),
       };
     }
     return {
       text: describeToGuest(t, status, residentIds),
-      keyboard: isPrivate ? guestKeyboard(t, status.open, this.#appButton.inPrivate(t)) : undefined,
+      keyboard: isPersonal ? guestKeyboard(t, status.open, appRow) : undefined,
     };
   }
 

@@ -12,7 +12,13 @@ import { ChatLanguages } from './language/store.ts';
 import type { Database } from '@geliospace/database';
 import { miniappApi } from './miniapp/api.ts';
 import { AppButton } from './miniapp/button.ts';
-import { translator, translatorFor, translatorForLanguage, type BotContext } from './messages.ts';
+import {
+  sameAudience,
+  translator,
+  translatorFor,
+  translatorForLanguage,
+  type BotContext,
+} from './messages.ts';
 import { PresenceActions } from './presence/actions.ts';
 import { personOf, Presence } from './presence/commands.ts';
 import { PresenceStore } from './presence/store.ts';
@@ -88,6 +94,7 @@ export function createBot({
         ...(isPrivate && (await residents.has(person?.id)) ? [t('Bot.helpResidents')] : []),
         ...(isPrivate && residents.isSuperadmin(person?.id) ? [t('Bot.helpSuperadmins')] : []),
       ].join('\n\n'),
+      sameAudience(ctx),
     );
   };
 
@@ -135,12 +142,15 @@ export function createBot({
 
   bot.command('when', async (ctx) => {
     const t = translatorFor(ctx);
-    await ctx.reply(`${t('Space.schedule', openDay)}\n\n${t('Space.otherDays')}\n${links.chat}`);
+    await ctx.reply(
+      `${t('Space.schedule', openDay)}\n\n${t('Space.otherDays')}\n${links.chat}`,
+      sameAudience(ctx),
+    );
   });
 
   bot.command('where', async (ctx) => {
     const t = translatorFor(ctx);
-    await ctx.replyWithLocation(coordinates.latitude, coordinates.longitude);
+    await ctx.replyWithLocation(coordinates.latitude, coordinates.longitude, sameAudience(ctx));
     await ctx.reply(
       [
         t('Space.walk', { minutes: walkFromMetroMinutes }),
@@ -148,6 +158,7 @@ export function createBot({
         t('Space.gate'),
         links.chat,
       ].join('\n\n'),
+      sameAudience(ctx),
     );
   });
 
