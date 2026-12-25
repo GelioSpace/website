@@ -59,6 +59,9 @@ const minutes = raw`(?:минут\p{L}*|мин)`;
 const hours = raw`(?:час\p{L}*|ч)`;
 
 const spoken = [
+  // "между 16 и 17", "к 20ти"
+  rule(raw`между\s+(?<hour>\d{1,2})\s+и\s+\d{1,2}`, ({ hour }) => `в ${hour ?? ''}`),
+  rule(raw`(?<hour>\d{1,2})-?(?:ти|ми)`, ({ hour }) => hour),
   rule(raw`пол(?:овин[аеу])?[\s-]*${begun}`, ({ begun: hour }) =>
     clockAround(numberFrom(hourBegun, hour), -30),
   ),
@@ -131,7 +134,7 @@ export const russian: Words = {
     'к',
     'в',
   ],
-  hourAfter: ['часам', 'часа', 'часу', 'часов', 'час', 'ч'],
+  hourAfter: ['часикам', 'часам', 'часа', 'часу', 'часов', 'час', 'ч'],
   spelledHours: {
     полуночи: 0,
     часу: 1,

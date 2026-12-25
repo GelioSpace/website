@@ -33,6 +33,7 @@ describe('English', () => {
     ['at twenty past eight', ['20:20', undefined]],
     ['ten minutes to nine', ['20:50', undefined]],
     ['around 7ish', ['19:00', undefined]],
+    ['between 4 and 5', ['16:00', undefined]],
     ['in two hours', ['16:00', undefined]],
     ['in a couple of hours', ['16:00', undefined]],
     ['in twenty-five minutes', ['14:25', undefined]],

@@ -52,7 +52,7 @@
     "closed": "Closed for guests. Everyone who checked in stays checked in.",
     "residentsOnly": "This is for residents. You can press \"Coming today\" and write in the chat.",
     "hereUsage": "Like this: /here 22:00, at most {furthest} hours ahead. Or just /here, that counts as {hours} hours.",
-    "comingUsage": "Like this: /coming by 7pm or /coming in an hour to solder, at most {furthest} hours ahead. Or just /coming.",
+    "comingUsage": "Like this: /coming by 7pm or /coming in an hour to solder. Only for today, until 5 in the morning. Or just /coming.",
     "notToday": "I only keep track of today, until 5 in the morning. Send /coming on the day itself, and tell the chat about later plans.",
     "buttons": {
       "today": "Coming today",

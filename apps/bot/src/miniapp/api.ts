@@ -11,7 +11,7 @@ import { translatorForLanguage, type BotContext } from '../messages.ts';
 import type { PresenceActions, Visitor } from '../presence/actions.ts';
 import { noteOf } from '../presence/plan/read.ts';
 import type { PresenceStore } from '../presence/store.ts';
-import { nextTime } from '../presence/time.ts';
+import { latestArrival, nextTime } from '../presence/time.ts';
 import type { Residents } from '../residents/store.ts';
 import { tell } from '../telegram.ts';
 import { readInitData } from './init-data.ts';
@@ -75,7 +75,8 @@ export function miniappApi(options: MiniappOptions): Hono {
       const said = comingSchema.safeParse(await bodyOf(c));
       if (!said.success) return refuse(c, 'bad_request', 400);
       const { time, note } = said.data;
-      const arrivesAt = time === null ? null : nextTime(time, Date.now());
+      const now = Date.now();
+      const arrivesAt = time === null ? null : nextTime(time, now, latestArrival(now));
       if (arrivesAt === undefined) return refuse(c, 'time', 422);
       await actions.plan(c.get('visitor'), { arrivesAt, note: noteOf(note) ?? null });
       await syncBoard();
