@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { formatTime } from '../time.ts';
-import { readPlan, tooFar } from './read.ts';
+import { notToday, readPlan, tooFar } from './read.ts';
 
 // 14:00 in Yerevan
 const now = Date.parse('2026-12-19T10:00:00Z');
@@ -9,6 +9,7 @@ const now = Date.parse('2026-12-19T10:00:00Z');
 function read(text: string, at = now) {
   const plan = readPlan(text, at);
   if (plan === tooFar) return 'too far';
+  if (plan === notToday) return 'not today';
   return [plan.arrivesAt === undefined ? undefined : formatTime(plan.arrivesAt), plan.note];
 }
 
@@ -52,6 +53,62 @@ describe('Russian', () => {
     expect(read(text)).toEqual(expected);
   });
 
+  it.each([
+    ['в полседьмого', ['18:30', undefined]],
+    ['пол восьмого паять', ['19:30', 'паять']],
+    ['в половине восьмого', ['19:30', undefined]],
+    ['полвосьмого утра', ['07:30', undefined]],
+    ['в четверть девятого', ['20:15', undefined]],
+    ['в двадцать минут девятого', ['20:20', undefined]],
+    ['без четверти восемь', ['19:45', undefined]],
+    ['без 15 восемь, с чаем', ['19:45', 'с чаем']],
+    ['без двадцати пяти девять', ['20:35', undefined]],
+    ['в семь', ['19:00', undefined]],
+    ['к девятнадцати', ['19:00', undefined]],
+    ['в час ночи', ['01:00', undefined]],
+    ['где-то в 7', ['19:00', undefined]],
+    ['в 19 часов 30 минут', ['19:30', undefined]],
+    ['19 30', ['19:30', undefined]],
+    ['к 1930', ['19:30', undefined]],
+    ['19-30 паять', ['19:30', 'паять']],
+    ['через два часа', ['16:00', undefined]],
+    ['через пару часов', ['16:00', undefined]],
+    ['часа через два', ['16:00', undefined]],
+    ['через 2 с половиной часа', ['16:30', undefined]],
+    ['через час и 20 минут', ['15:20', undefined]],
+    ['через двадцать пять минут', ['14:25', undefined]],
+    ['минут через двадцать', ['14:20', undefined]],
+    ['Сегодня к 8', ['20:00', undefined]],
+  ])('%s', (text, expected) => {
+    expect(read(text)).toEqual(expected);
+  });
+
+  // 2026-12-19 is a Saturday.
+  it.each([
+    ['завтра', 'not today'],
+    ['завтра к 8', 'not today'],
+    ['к 8 завтра', 'not today'],
+    ['паять завтра в семь', 'not today'],
+    ['послезавтра', 'not today'],
+    ['в воскресенье к 16', 'not today'],
+    ['в субботу к 16', ['16:00', 'в субботу']],
+    ['к 8, завтра экзамен', ['20:00', 'завтра экзамен']],
+    ['доделать к субботе', [undefined, 'доделать к субботе']],
+  ])('%s', (text, expected) => {
+    expect(read(text)).toEqual(expected);
+  });
+
+  it.each([
+    'принести два паяльника',
+    'на 2 часа 30 минут',
+    'буду два часа',
+    'забрать 20 30-ваттных ламп',
+    'собрать полку',
+    'без пяти деталей',
+  ])('leaves the note alone: %s', (text) => {
+    expect(read(text)).toEqual([undefined, text]);
+  });
+
   it('takes a bare hour as the nearer of its two times ahead', () => {
     expect(read('к 8', Date.parse('2026-12-19T03:00:00Z'))).toEqual(['08:00', undefined]); // at 7
     expect(read('к 8', Date.parse('2026-12-19T05:00:00Z'))).toEqual(['20:00', undefined]); // at 9
@@ -70,7 +127,7 @@ describe('Russian', () => {
 
   it('shortens a long note', () => {
     const plan = readPlan(`к 20 ${'паять '.repeat(30)}`, now);
-    if (plan === tooFar) throw new Error('Read as too far');
+    if (plan === tooFar || plan === notToday) throw new Error('Not read as a time today');
     expect(plan.note).toHaveLength(60);
     expect(plan.note?.endsWith('…')).toBe(true);
   });

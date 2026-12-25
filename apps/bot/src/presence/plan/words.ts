@@ -1,3 +1,5 @@
+import type { Rule } from './spoken.ts';
+
 /** The words one language uses to say when somebody will come. Every entry is a regex source. */
 export interface Words {
   /** Before an hour: "к 21", "after 8", "ժամը 8". */
@@ -24,6 +26,13 @@ export interface Words {
   hourUnitsAlone?: readonly string[];
   /** Whole durations that say "in" by themselves: "կես ժամից". */
   durationsAlone?: Readonly<Record<string, number>>;
+  /** Ways to say a time without digits: "полвосьмого", "quarter to eight". Applied in this order. */
+  spoken: readonly Rule[];
+  /** Days, to tell a plan for today from one the board has no place for. */
+  today: readonly string[];
+  otherDays: readonly string[];
+  /** With the English name of the day. */
+  weekdays: Readonly<Record<string, string>>;
   /** Endings on the number itself that make it a time: Armenian "8-ին", "8-ից հետո". */
   hourEndings?: readonly string[];
 }

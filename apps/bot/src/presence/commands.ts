@@ -13,7 +13,7 @@ import { tell } from '../telegram.ts';
 import type { Residents } from '../residents/store.ts';
 import { defaultHours, type PresenceActions, type Visitor } from './actions.ts';
 import type { PresenceStore } from './store.ts';
-import { readPlan, tooFar } from './plan/read.ts';
+import { notToday, readPlan, tooFar } from './plan/read.ts';
 import { formatTime, furthestHours, nextTime } from './time.ts';
 import {
   buttons,
@@ -234,6 +234,7 @@ export class Presence {
     const t = translatorFor(ctx);
     const now = Date.now();
     const plan = readPlan(text, now);
+    if (plan === notToday) return t('Presence.notToday');
     // "/coming 25:00" names neither a time nor a reason.
     if (plan === tooFar || (plan.arrivesAt === undefined && plan.note === undefined))
       return t('Presence.comingUsage', { furthest: furthestHours });

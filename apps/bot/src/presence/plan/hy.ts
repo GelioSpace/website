@@ -1,4 +1,66 @@
+import { clockAround, numberFrom, oneOf, rule } from './spoken.ts';
 import type { Words } from './words.ts';
+
+const raw = String.raw;
+
+const numbers = {
+  մեկ: 1,
+  մի: 1,
+  երկու: 2,
+  երեք: 3,
+  չորս: 4,
+  հինգ: 5,
+  վեց: 6,
+  յոթ: 7,
+  ութ: 8,
+  ինը: 9,
+  տասը: 10,
+  տասնմեկ: 11,
+  տասներկու: 12,
+  տասնհինգ: 15,
+  քսան: 20,
+  քսանհինգ: 25,
+  երեսուն: 30,
+  քառասուն: 40,
+  հիսուն: 50,
+};
+/** The hour in "ութն անց կես" (half past eight) and in "ութին տասը պակաս" (ten to eight). */
+const hourStems = {
+  մեկ: 1,
+  երկուս: 2,
+  երեք: 3,
+  չորս: 4,
+  հինգ: 5,
+  վեց: 6,
+  յոթ: 7,
+  ութ: 8,
+  ինն: 9,
+  տաս: 10,
+  տասնմեկ: 11,
+  տասներկուս: 12,
+};
+const number = raw`\d{1,3}|${oneOf(numbers)}`;
+const hourStem = raw`(?<hour>\d{1,2}|${oneOf(hourStems)})`;
+
+const spoken = [
+  rule(raw`${hourStem}-?(?:ն|ը)?\s+անց\s+(?:կես(?:ին)?|(?<count>${number})(?:ին)?)`, (said) =>
+    clockAround(
+      numberFrom(hourStems, said['hour']),
+      said['count'] === undefined ? 30 : numberFrom(numbers, said['count']),
+    ),
+  ),
+  rule(raw`${hourStem}-?ին\s+(?<count>${number})\s+պակաս`, (said) => {
+    const left = numberFrom(numbers, said['count']);
+    return left === undefined ? undefined : clockAround(numberFrom(hourStems, said['hour']), -left);
+  }),
+  rule(
+    raw`(?<count>${oneOf(numbers)})\s+(?<unit>(?:ժամ|րոպե)(?:ից|\s+հետո))`,
+    ({ count, unit = '' }) => {
+      const value = numberFrom(numbers, count);
+      return value === undefined ? undefined : `${value} ${unit}`;
+    },
+  ),
+];
 
 /**
  * Eastern Armenian puts the case on the number: 8-ին "at 8", 8-ից հետո "after 8" (հետո takes the
@@ -30,6 +92,18 @@ export const armenian: Words = {
   durations: {},
   minuteUnits: [],
   hourUnits: [],
+  spoken,
+  today: ['այսօր'],
+  otherDays: ['վաղը', raw`վաղը\s+չէ\s+մյուս\s+օրը`],
+  weekdays: {
+    [raw`երկուշաբթի(?:\s+օրը)?`]: 'Monday',
+    [raw`երեքշաբթի(?:\s+օրը)?`]: 'Tuesday',
+    [raw`չորեքշաբթի(?:\s+օրը)?`]: 'Wednesday',
+    [raw`հինգշաբթի(?:\s+օրը)?`]: 'Thursday',
+    [raw`ուրբաթ(?:\s+օրը)?`]: 'Friday',
+    [raw`շաբաթ(?:\s+օրը)?`]: 'Saturday',
+    [raw`կիրակի(?:\s+օրը)?`]: 'Sunday',
+  },
   minuteUnitsAlone: ['րոպեից', String.raw`րոպե\s+հետո`],
   hourUnitsAlone: ['ժամից', String.raw`ժամ\s+հետո`],
   durationsAlone: {
