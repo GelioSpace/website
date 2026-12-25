@@ -2,8 +2,10 @@ import { longestNote } from '@geliospace/miniapp/contract';
 
 import { furthestHours, nextTime } from '../time.ts';
 import { english } from './en.ts';
+import { DayReader } from './day.ts';
 import { armenian } from './hy.ts';
 import { russian } from './ru.ts';
+import { applyRules, type Rule } from './spoken.ts';
 import type { Words } from './words.ts';
 
 const minute = 60_000;
@@ -16,6 +18,8 @@ export interface Plan {
 
 /** A clock time that is too far ahead: it has most likely just passed. */
 export const tooFar = Symbol('too far');
+/** Some other day. The board is only about today. */
+export const notToday = Symbol('not today');
 
 /**
  * All languages at once: Telegram's language is the one the menus are in, not the one a person
@@ -74,6 +78,37 @@ const unitFirst = any(words((language) => language.minuteUnits).filter((unit) =>
 const countAfter = raw`(?<unitFirst>${unitFirst})\s+(?:(?:${lead})\s+)?(?<countAfter>\d+)${end}`;
 const alone = raw`(?:(?<count>\d+)\s*(?<unit>${any([...words((language) => language.minuteUnitsAlone), ...words((language) => language.hourUnitsAlone)])})|(?<durationAlone>${any(Object.keys(durationsAlone))}))${end}`;
 
+/** "19-30" and, when there is nothing else, "19 30" and "1930". A range does not end past 23. */
+const written: readonly Rule[] = [
+  {
+    pattern: new RegExp(
+      raw`(?<=^\s*|(?:${before})\s+)(?<hour>[01]?\d|2[0-3])-(?<minutes>[3-5]\d)(?!\d|\s*(?:${allUnits})${end})`,
+      'giu',
+    ),
+    digits: toClock,
+  },
+  {
+    pattern: new RegExp(
+      raw`(?<=^\s*(?:(?:${before})\s+)?)(?<hour>[01]?\d|2[0-3])\s(?<minutes>[0-5]\d)(?=\s*$)`,
+      'giu',
+    ),
+    digits: toClock,
+  },
+  {
+    pattern: new RegExp(
+      raw`(?<=^\s*(?:(?:${before})\s+)?)(?<hour>[01]\d|2[0-3])(?<minutes>[0-5]\d)(?=\s*$)`,
+      'giu',
+    ),
+    digits: toClock,
+  },
+];
+const spoken = [...languages.flatMap((language) => language.spoken), ...written];
+const days = new DayReader(languages);
+
+function toClock({ hour, minutes }: Readonly<Record<string, string | undefined>>) {
+  return `${hour ?? ''}:${minutes ?? ''}`;
+}
+
 /** The ways people name a time. Earlier patterns win: "ETA 5 min" is a duration, not five o'clock. */
 const patterns: readonly RegExp[] = [
   // через час, in 10 min, ETA ~20min. "на 2 часа" is how long, not when: it needs its "через".
@@ -98,15 +133,19 @@ const patterns: readonly RegExp[] = [
  * without "утра" or "вечера" is taken as the nearer of its two times ahead: "к 8" said at two in
  * the afternoon means eight in the evening. Whatever is not the time is the note.
  */
-export function readPlan(text: string, now: number): Plan | typeof tooFar {
+export function readPlan(said: string, now: number): Plan | typeof tooFar | typeof notToday {
+  const text = applyRules(spoken, days.withoutToday(said));
+  if (days.isAnother(text, '', now)) return notToday;
   for (const pattern of patterns) {
     const match = pattern.exec(text);
     if (match?.groups === undefined) continue;
     const arrivesAt = timeOf(match.groups, now);
     if (arrivesAt === undefined) continue;
+    const head = text.slice(0, match.index);
+    const tail = text.slice(match.index + match[0].length);
+    if (days.isAnother(head, tail, now)) return notToday;
     if (arrivesAt === tooFar) return tooFar;
-    const rest = text.slice(0, match.index) + ' ' + text.slice(match.index + match[0].length);
-    return { arrivesAt, note: noteOf(rest) };
+    return { arrivesAt, note: noteOf(`${head} ${tail}`) };
   }
   return { arrivesAt: undefined, note: noteOf(text) };
 }
