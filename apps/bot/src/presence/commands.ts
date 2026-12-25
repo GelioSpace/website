@@ -16,7 +16,8 @@ import type { Residents } from '../residents/store.ts';
 import { defaultHours, type PresenceActions, type Visitor } from './actions.ts';
 import type { PresenceStore } from './store.ts';
 import { notToday, readPlan, tooFar } from './plan/read.ts';
-import { formatTime, furthestHours, nextTime } from './time.ts';
+import { readStay } from './plan/stay.ts';
+import { formatTime, furthestHours } from './time.ts';
 import {
   buttons,
   describeInPublic,
@@ -69,7 +70,7 @@ export class Presence {
         await this.#board.sync();
         return;
       }
-      const until = nextTime(ctx.match, Date.now());
+      const until = readStay(ctx.match, Date.now());
       if (until === undefined) {
         await ctx.reply(t('Presence.hereUsage', { hours: defaultHours, furthest: furthestHours }));
         return;
@@ -241,7 +242,7 @@ export class Presence {
     // "/coming 25:00" names neither a time nor a reason.
     if (plan === tooFar || (plan.arrivesAt === undefined && plan.note === undefined))
       return t('Presence.comingUsage');
-    const { coming } = await this.#store.status(now);
+    const { here, coming } = await this.#store.status(now);
     const before = coming.find(({ id }) => id === person.id);
     // "/coming паять" after "/coming 19:00" adds what for, it does not forget when.
     const arrivesAt = plan.arrivesAt ?? before?.arrivesAt ?? null;
@@ -253,6 +254,7 @@ export class Presence {
           ? t('Presence.today')
           : t('Presence.coming', { time: formatTime(arrivesAt) }),
         ...(note === null ? [] : [t('Presence.plan', { note })]),
+        ...(here.some(({ id }) => id === person.id) ? [t('Presence.noLongerHere')] : []),
         ...((await this.#residents.has(person.id)) ? [] : [await this.#guestNote(ctx)]),
       ].join(' ') + `\n${t('Presence.fixPlan')}`
     );

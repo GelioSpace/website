@@ -107,6 +107,10 @@ export const english: Words = {
   minuteUnits: ['minutes', 'minute', 'mins', 'min', 'm'],
   hourUnits: ['hours', 'hour', 'hrs', 'hr', 'h'],
   spoken,
+  stay: [
+    rule(raw`(?<=^\s*)for(?=\s)`, () => 'in'),
+    rule(raw`(?<=^\s*)(?:until|till|til)(?=\s)`, () => 'by'),
+  ],
   today: ['today'],
   otherDays: ['tomorrow', raw`the\s+day\s+after\s+tomorrow`],
   weekdays: Object.fromEntries(

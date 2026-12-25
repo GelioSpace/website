@@ -93,6 +93,14 @@ export const armenian: Words = {
   minuteUnits: [],
   hourUnits: [],
   spoken,
+  stay: [
+    // "մինչև 22-ը" is until 22, "2 ժամով" is for two hours
+    rule(
+      raw`(?<=^\s*)մինչև\s+(?:ժամը\s+)?(?<hour>\d{1,2}(?::[0-5]\d)?)(?:-?(?:ը|ն))?`,
+      ({ hour }) => `ժամը ${hour ?? ''}`,
+    ),
+    rule(raw`(?<unit>ժամ|րոպե)ով`, ({ unit }) => `${unit ?? ''}ից`),
+  ],
   today: ['այսօր'],
   otherDays: ['վաղը', raw`վաղը\s+չէ\s+մյուս\s+օրը`],
   weekdays: {

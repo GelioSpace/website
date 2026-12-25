@@ -77,6 +77,12 @@ describe('checking in', () => {
     expect(await tg.say(anya, '/who')).toBe('Никто не отметился.');
   });
 
+  it('says so when a plan takes back that somebody is in', async () => {
+    await tg.say(anya, '/here на 2 часа');
+    expect(await tg.say(anya, '/coming через 3 часа')).toMatch(/Отметка, что вы в ангаре, снята/);
+    expect(await tg.say(anya, '/coming через 4 часа')).not.toMatch(/снята/);
+  });
+
   it("does not put a plan for another day on today's board", async () => {
     expect(await tg.say(guest, '/coming завтра к 8')).toMatch(/только сегодняшний день/);
     expect(await tg.say(guest, '/who')).not.toMatch(/собираются/);
