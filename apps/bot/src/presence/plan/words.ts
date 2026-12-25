@@ -28,6 +28,8 @@ export interface Words {
   durationsAlone?: Readonly<Record<string, number>>;
   /** Ways to say a time without digits: "полвосьмого", "quarter to eight". Applied in this order. */
   spoken: readonly Rule[];
+  /** "До 22", "на 2 часа": how long somebody stays, turned into how the same time is said of coming. */
+  stay: readonly Rule[];
   /** Days, to tell a plan for today from one the board has no place for. */
   today: readonly string[];
   otherDays: readonly string[];

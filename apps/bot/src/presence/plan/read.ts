@@ -25,7 +25,7 @@ export const notToday = Symbol('not today');
  * All languages at once: Telegram's language is the one the menus are in, not the one a person
  * types. Somebody with English menus still writes "к 8" in a Russian chat.
  */
-const languages: readonly Words[] = [russian, english, armenian];
+export const languages: readonly Words[] = [russian, english, armenian];
 
 const raw = String.raw;
 const words = (pick: (language: Words) => readonly string[] | undefined) =>
@@ -135,13 +135,17 @@ const patterns: readonly RegExp[] = [
  * without "утра" or "вечера" is taken as the nearer of its two times ahead: "к 8" said at two in
  * the afternoon means eight in the evening. Whatever is not the time is the note.
  */
-export function readPlan(said: string, now: number): Plan | typeof tooFar | typeof notToday {
+export function readPlan(
+  said: string,
+  now: number,
+  latest = latestArrival(now),
+): Plan | typeof tooFar | typeof notToday {
   const text = applyRules(spoken, days.withoutToday(said));
   if (days.isAnother(text, '', now)) return notToday;
   for (const pattern of patterns) {
     const match = pattern.exec(text);
     if (match?.groups === undefined) continue;
-    const arrivesAt = timeOf(match.groups, now);
+    const arrivesAt = timeOf(match.groups, now, latest);
     if (arrivesAt === undefined) continue;
     const head = text.slice(0, match.index);
     const tail = text.slice(match.index + match[0].length);
@@ -166,8 +170,7 @@ interface Groups {
   unitFirst?: string | undefined;
 }
 
-function timeOf(groups: Groups, now: number): number | typeof tooFar | undefined {
-  const latest = latestArrival(now);
+function timeOf(groups: Groups, now: number, latest: number): number | typeof tooFar | undefined {
   const ahead = minutesAhead(groups);
   if (ahead !== undefined) {
     if (ahead <= 0) return undefined;

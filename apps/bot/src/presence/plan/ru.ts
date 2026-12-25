@@ -183,6 +183,10 @@ export const russian: Words = {
   minuteUnits: [String.raw`минут\p{L}*`, 'мин'],
   hourUnits: [String.raw`час\p{L}*`, 'ч'],
   spoken,
+  stay: [
+    rule(raw`(?<=^\s*)(?:ещё\s+|еще\s+)?на(?=\s)`, () => 'через'),
+    rule(raw`(?<=^\s*)до(?=\s)`, () => 'к'),
+  ],
   today: ['сегодня'],
   otherDays: ['завтра', 'послезавтра'],
   weekdays: {

@@ -11,8 +11,7 @@ Everyone can say `/coming`, `/bye`, and ask `/who`. `/coming` takes a time the w
 words for each language are in `src/presence/plan/`. The board is only about today, until 5 in the
 morning, so "завтра к 8" is turned
 down. There is no library for this: chrono-node, the best known one, has no Armenian and does not read
-"к 8" or "полвосьмого". Residents also have `/here` and
-`/open`, and all of it is on buttons. `/in`, `/going` and `/out` work as `/here`, `/coming` and `/bye`,
+"к 8" or "полвосьмого". Residents also have `/here`, which reads times the same way (`до 22`, `на 2 часа`, `for 2h`), and `/open`, and all of it is on buttons. `/in`, `/going` and `/out` work as `/here`, `/coming` and `/bye`,
 for people used to those names from other bots.
 
 On start the bot publishes its description and the common command menu in every language. A resident or
