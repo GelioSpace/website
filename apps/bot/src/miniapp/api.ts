@@ -7,7 +7,7 @@ import { defineMiddleware } from 'hono/handler';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
 import type { Board } from '../board/board.ts';
-import { translatorForLanguage } from '../messages.ts';
+import { translatorForLanguage, type BotContext } from '../messages.ts';
 import type { PresenceActions, Visitor } from '../presence/actions.ts';
 import { noteOf } from '../presence/plan/read.ts';
 import type { PresenceStore } from '../presence/store.ts';
@@ -18,7 +18,7 @@ import { readInitData } from './init-data.ts';
 import { stateFor } from './state.ts';
 
 export interface MiniappOptions {
-  bot: Bot;
+  bot: Bot<BotContext>;
   token: string;
   residents: Residents;
   store: PresenceStore;

@@ -24,6 +24,16 @@ export const residentsChat = sqliteTable(
   (table) => [check('residents_chat_one_row', sql`${table.onlyRow} = 1`)],
 );
 
+/** Chats the bot was told to speak one language in. In the others it follows whoever writes. */
+export const chatLanguage = sqliteTable(
+  'chat_language',
+  {
+    chatId: integer('chat_id').primaryKey(),
+    language: text({ enum: ['en', 'ru', 'hy'] }).notNull(),
+  },
+  (table) => [check('chat_language_known', sql`${table.language} in ('en', 'ru', 'hy')`)],
+);
+
 /** Who is in the hangar or plans to come. A row is worthless after `until` and gets deleted. */
 export const presence = sqliteTable(
   'presence',

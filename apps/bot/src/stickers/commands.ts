@@ -1,6 +1,6 @@
-import { Composer, InputFile, type Context } from 'grammy';
+import { Composer, InputFile } from 'grammy';
 
-import { translatorFor } from '../messages.ts';
+import { translatorFor, type BotContext } from '../messages.ts';
 import type { Residents } from '../residents/store.ts';
 import { drawStickers, type StickerFile, type Stickers, type StickerTemplates } from './draw.ts';
 
@@ -11,8 +11,8 @@ import { drawStickers, type StickerFile, type Stickers, type StickerTemplates } 
 export function stickerCommands(
   residents: Residents,
   templates: StickerTemplates | undefined,
-): Composer<Context> {
-  const composer = new Composer();
+): Composer<BotContext> {
+  const composer = new Composer<BotContext>();
   // Drawn once: the name of the bot does not change while it runs.
   let drawn: Promise<Stickers> | undefined;
 

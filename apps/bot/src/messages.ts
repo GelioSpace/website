@@ -17,9 +17,24 @@ export function translator(locale: Locale) {
 
 export type Translator = ReturnType<typeof translator>;
 
-/** Speaks the language set in the sender's Telegram. */
-export function translatorFor(ctx: Context): Translator {
-  return translatorForLanguage(ctx.from?.language_code);
+/** An update together with the language its chat was set to with /language, if it was. */
+export type BotContext = Context & { chatLanguage: Locale | undefined };
+
+/**
+ * For the answer to an update. A pop-up is seen only by whoever pressed the button, so it speaks their
+ * language; a message speaks the chat's.
+ */
+export function translatorFor(ctx: BotContext): Translator {
+  return ctx.callbackQuery === undefined
+    ? translatorForChat(ctx)
+    : translatorForLanguage(ctx.from?.language_code);
+}
+
+/** For a message everyone in the chat reads: the chat's language, or the sender's if none is set. */
+export function translatorForChat(ctx: BotContext): Translator {
+  return ctx.chatLanguage === undefined
+    ? translatorForLanguage(ctx.from?.language_code)
+    : translator(ctx.chatLanguage);
 }
 
 export function translatorForLanguage(language: string | undefined): Translator {

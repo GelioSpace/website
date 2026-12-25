@@ -1,13 +1,18 @@
-import { Composer, type Api, type Context } from 'grammy';
+import { Composer, type Api } from 'grammy';
 import type { User } from 'grammy/types';
 
 import type { Board } from '../board/board.ts';
 import type { AppButton } from '../miniapp/button.ts';
-import { translatorFor, translatorForLanguage } from '../messages.ts';
+import {
+  translatorFor,
+  translatorForChat,
+  translatorForLanguage,
+  type BotContext,
+} from '../messages.ts';
 import { tell } from '../telegram.ts';
 import type { Residents } from '../residents/store.ts';
 import { defaultHours, type PresenceActions, type Visitor } from './actions.ts';
-import type { PresenceStore, Status } from './store.ts';
+import type { PresenceStore } from './store.ts';
 import { readPlan, tooFar } from './plan/read.ts';
 import { formatTime, furthestHours, nextTime } from './time.ts';
 import {
@@ -47,8 +52,8 @@ export class Presence {
     this.#appButton = appButton;
   }
 
-  commands(): Composer<Context> {
-    const composer = new Composer();
+  commands(): Composer<BotContext> {
+    const composer = new Composer<BotContext>();
 
     composer.command('who', (ctx) => this.show(ctx));
 
@@ -130,10 +135,12 @@ export class Presence {
     });
 
     composer.callbackQuery(buttons.who, async (ctx) => {
+      const t = translatorFor(ctx);
       const status = await this.#store.status(Date.now());
+      const residentIds = await this.#residents.ids();
       const text = (await this.#residents.has(ctx.from.id))
-        ? await this.#describeToResident(ctx, status)
-        : describeInPublic(translatorFor(ctx), status, await this.#residents.ids());
+        ? describeToResident(t, status, residentIds)
+        : describeInPublic(t, status, residentIds);
       await ctx.answerCallbackQuery(
         text.length > longestAlert
           ? { url: `https://t.me/${ctx.me.username}?start=who` }
@@ -157,12 +164,12 @@ export class Presence {
     });
 
     const actions = {
-      [buttons.today]: (ctx: Context, person: Visitor) => this.#comeToday(ctx, person),
-      [buttons.here]: (ctx: Context, person: Visitor) => this.arrive(ctx, person),
-      [buttons.open]: (ctx: Context, person: Visitor) => this.#open(ctx, person),
-      [buttons.close]: (ctx: Context) => this.#close(ctx),
-      [buttons.stay]: (ctx: Context, person: Visitor) => this.#stay(ctx, person),
-      [buttons.away]: (ctx: Context, person: Visitor) => this.leave(ctx, person),
+      [buttons.today]: (ctx: BotContext, person: Visitor) => this.#comeToday(ctx, person),
+      [buttons.here]: (ctx: BotContext, person: Visitor) => this.arrive(ctx, person),
+      [buttons.open]: (ctx: BotContext, person: Visitor) => this.#open(ctx, person),
+      [buttons.close]: (ctx: BotContext) => this.#close(ctx),
+      [buttons.stay]: (ctx: BotContext, person: Visitor) => this.#stay(ctx, person),
+      [buttons.away]: (ctx: BotContext, person: Visitor) => this.leave(ctx, person),
     };
     const forResidents: readonly string[] = [
       buttons.here,
@@ -193,7 +200,10 @@ export class Presence {
   }
 
   /** Who is there, with the buttons where they belong. Other text may go above and below it. */
-  async show(ctx: Context, { lead, tail }: { lead?: string; tail?: string } = {}): Promise<void> {
+  async show(
+    ctx: BotContext,
+    { lead, tail }: { lead?: string; tail?: string } = {},
+  ): Promise<void> {
     const { text, keyboard } = await this.#view(ctx);
     const parts = [lead, text, tail].filter((part) => part !== undefined);
     await ctx.reply(parts.join('\n\n'), {
@@ -202,12 +212,12 @@ export class Presence {
   }
 
   /** Marks a resident as being there and says until when. */
-  async arrive(ctx: Context, person: Visitor): Promise<string> {
+  async arrive(ctx: BotContext, person: Visitor): Promise<string> {
     const until = await this.#actions.arrive(person);
     return translatorFor(ctx)('Presence.here', { time: formatTime(until) });
   }
 
-  async #comeToday(ctx: Context, person: Visitor): Promise<string> {
+  async #comeToday(ctx: BotContext, person: Visitor): Promise<string> {
     const t = translatorFor(ctx);
     const { here, coming } = await this.#store.status(Date.now());
     if (here.some(({ id }) => id === person.id)) return t('Presence.alreadyHere');
@@ -220,7 +230,7 @@ export class Presence {
   }
 
   /** "/coming к 21 паять": the time and the note are both optional, and both are kept. */
-  async #plan(ctx: Context, person: Visitor, text: string): Promise<string> {
+  async #plan(ctx: BotContext, person: Visitor, text: string): Promise<string> {
     const t = translatorFor(ctx);
     const now = Date.now();
     const plan = readPlan(text, now);
@@ -264,18 +274,18 @@ export class Presence {
     }
   }
 
-  async leave(ctx: Context, person: Visitor): Promise<string> {
+  async leave(ctx: BotContext, person: Visitor): Promise<string> {
     await this.#actions.leave(person);
     return translatorFor(ctx)('Presence.away');
   }
 
-  async #stay(ctx: Context, person: Visitor): Promise<string> {
+  async #stay(ctx: BotContext, person: Visitor): Promise<string> {
     const until = await this.#actions.stay(person);
     return translatorFor(ctx)('Presence.here', { time: formatTime(until) });
   }
 
   /** "Tell me when it opens", from the link the button sends a stranger to. */
-  async waitInPrivate(ctx: Context): Promise<string> {
+  async waitInPrivate(ctx: BotContext): Promise<string> {
     const t = translatorFor(ctx);
     if (ctx.from === undefined) throw new Error('A /start without a sender');
     if ((await this.#store.status(Date.now())).open) return t('Presence.guestWelcome');
@@ -283,22 +293,22 @@ export class Presence {
     return t('Presence.notify.waiting');
   }
 
-  async #guestNote(ctx: Context): Promise<string> {
+  async #guestNote(ctx: BotContext): Promise<string> {
     const { open } = await this.#store.status(Date.now());
     return translatorFor(ctx)(open ? 'Presence.guestWelcome' : 'Presence.guestAsk');
   }
 
-  async #open(ctx: Context, person: Visitor): Promise<string> {
+  async #open(ctx: BotContext, person: Visitor): Promise<string> {
     await this.#actions.open(person);
     return translatorFor(ctx)('Presence.opened');
   }
 
-  async #close(ctx: Context): Promise<string> {
+  async #close(ctx: BotContext): Promise<string> {
     await this.#actions.close();
     return translatorFor(ctx)('Presence.closed');
   }
 
-  async #redraw(ctx: Context): Promise<void> {
+  async #redraw(ctx: BotContext): Promise<void> {
     const { text, keyboard } = await this.#view(ctx);
     // Telegram refuses an edit that changes nothing.
     if (keyboard === undefined || ctx.msg?.text === text) return;
@@ -306,15 +316,16 @@ export class Presence {
   }
 
   /** In a public chat the answer is for everyone who reads it, whoever asked. */
-  async #view(ctx: Context) {
-    const t = translatorFor(ctx);
+  async #view(ctx: BotContext) {
+    const t = translatorForChat(ctx);
     const status = await this.#store.status(Date.now());
+    const residentIds = await this.#residents.ids();
     const isPrivate = ctx.chat?.type === 'private';
     const isResidentsChat =
       ctx.chat !== undefined && ctx.chat.id === (await this.#residents.chatId());
     if (isResidentsChat || (isPrivate && (await this.#residents.has(ctx.from?.id)))) {
       return {
-        text: await this.#describeToResident(ctx, status),
+        text: describeToResident(t, status, residentIds),
         keyboard: residentKeyboard(
           t,
           status.open,
@@ -323,16 +334,12 @@ export class Presence {
       };
     }
     return {
-      text: describeToGuest(t, status, await this.#residents.ids()),
+      text: describeToGuest(t, status, residentIds),
       keyboard: isPrivate ? guestKeyboard(t, status.open, this.#appButton.inPrivate(t)) : undefined,
     };
   }
 
-  async #describeToResident(ctx: Context, status: Status): Promise<string> {
-    return describeToResident(translatorFor(ctx), status, await this.#residents.ids());
-  }
-
-  async #requireResident(ctx: Context): Promise<Visitor | undefined> {
+  async #requireResident(ctx: BotContext): Promise<Visitor | undefined> {
     const person = personOf(ctx);
     if (person !== undefined && (await this.#residents.has(person.id))) return person;
     await ctx.reply(translatorFor(ctx)('Presence.residentsOnly'));
@@ -341,7 +348,7 @@ export class Presence {
 }
 
 /** Nobody when the message was sent on behalf of a chat. */
-export function personOf(ctx: Context): Visitor | undefined {
+export function personOf(ctx: BotContext): Visitor | undefined {
   if (ctx.from === undefined || ctx.from.is_bot) return undefined;
   return visitorFrom(ctx.from);
 }
