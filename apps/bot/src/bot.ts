@@ -1,16 +1,18 @@
 import { coordinates, links, openDay, walkFromMetroMinutes } from '@geliospace/space';
-import { Bot, type ApiClientOptions, type Context } from 'grammy';
+import { Bot, type ApiClientOptions } from 'grammy';
 
 import type { Hono } from 'hono';
 
 import { Board } from './board/board.ts';
 import { boardCommands } from './board/commands.ts';
 import { BoardStore } from './board/store.ts';
-import { publishMenu } from './commands.ts';
+import { publishChatMenu, publishMenu } from './commands.ts';
+import { languageCommands } from './language/commands.ts';
+import { ChatLanguages } from './language/store.ts';
 import type { Database } from '@geliospace/database';
 import { miniappApi } from './miniapp/api.ts';
 import { AppButton } from './miniapp/button.ts';
-import { translatorFor, translatorForLanguage } from './messages.ts';
+import { translator, translatorFor, translatorForLanguage, type BotContext } from './messages.ts';
 import { PresenceActions } from './presence/actions.ts';
 import { personOf, Presence } from './presence/commands.ts';
 import { PresenceStore } from './presence/store.ts';
@@ -34,12 +36,12 @@ export interface BotOptions {
 }
 
 export interface GeliospaceBot {
-  bot: Bot;
+  bot: Bot<BotContext>;
   /** Marks expire by themselves, so the pinned message has to be looked at about once a minute. */
   everyMinute: () => Promise<void>;
   /** What the app asks, under /api. */
   miniappApi: Hono;
-  /** Gives every resident and superadmin their own menu, for when the list changed while the bot was off. */
+  /** Gives residents, superadmins and chats with a language their menus, in case something changed while the bot was off. */
   publishMenus: () => Promise<void>;
 }
 
@@ -52,17 +54,31 @@ export function createBot({
   appUrl,
   client,
 }: BotOptions): GeliospaceBot {
-  const bot = new Bot(token, client === undefined ? {} : { client });
+  const bot = new Bot<BotContext>(token, client === undefined ? {} : { client });
   const residents = new Residents(database, superadmins);
   const presenceStore = new PresenceStore(database);
   const appButton = new AppButton(bot, appUrl);
-  const board = new Board(bot.api, new BoardStore(database), presenceStore, residents, appButton);
+  const languages = new ChatLanguages(database);
+  const board = new Board(
+    bot.api,
+    new BoardStore(database),
+    presenceStore,
+    residents,
+    appButton,
+    languages,
+  );
   const actions = new PresenceActions(bot.api, presenceStore);
   const presence = new Presence(presenceStore, residents, board, actions, appButton);
   const membership = new Membership(bot.api, residents, presenceStore, board);
 
+  bot.use(async (ctx, next) => {
+    const isShared = ctx.chat !== undefined && ctx.chat.type !== 'private';
+    ctx.chatLanguage = isShared ? await languages.of(ctx.chat.id) : undefined;
+    await next();
+  });
+
   /** Everything the bot can do, for the role of whoever asks. In a group only what everyone can use. */
-  const help = async (ctx: Context) => {
+  const help = async (ctx: BotContext) => {
     const t = translatorFor(ctx);
     const person = personOf(ctx);
     const isPrivate = ctx.chat?.type === 'private';
@@ -141,7 +157,10 @@ export function createBot({
     if (first === undefined) return;
     // The greeting is for newcomers, and residents have been here before.
     if (ctx.chat.id === (await residents.chatId())) return;
-    const t = translatorForLanguage(first.language_code);
+    const t =
+      ctx.chatLanguage === undefined
+        ? translatorForLanguage(first.language_code)
+        : translator(ctx.chatLanguage);
     await ctx.reply(
       t('Bot.welcome', {
         name: people.map((person) => person.first_name).join(', '),
@@ -154,6 +173,7 @@ export function createBot({
   bot.use(
     presence.commands(),
     boardCommands(board, residents),
+    languageCommands(languages, residents, board),
     residentsCommands(residents, membership),
     stickerCommands(residents, stickers),
   );
@@ -177,6 +197,9 @@ export function createBot({
     publishMenus: async () => {
       for (const id of await residents.ids()) {
         await publishMenu(bot.api, id, await residents.roleOf(id));
+      }
+      for (const { chatId, language } of await languages.list()) {
+        await publishChatMenu(bot.api, chatId, language);
       }
     },
   };

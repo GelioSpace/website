@@ -1,7 +1,7 @@
 import { locales } from '@geliospace/i18n';
-import { Composer, InlineKeyboard, Keyboard, type Context } from 'grammy';
+import { Composer, InlineKeyboard, Keyboard } from 'grammy';
 
-import { translator, translatorFor } from '../messages.ts';
+import { translator, translatorFor, type BotContext } from '../messages.ts';
 import { personOf } from '../presence/commands.ts';
 import { missingRights } from '../telegram.ts';
 import type { Membership } from './membership.ts';
@@ -11,8 +11,11 @@ import type { Residents } from './store.ts';
 const mostAtOnce = 10;
 
 /** Superadmins keep the list of residents in private, so that people are not discussed in front of all. */
-export function residentsCommands(residents: Residents, membership: Membership): Composer<Context> {
-  const composer = new Composer();
+export function residentsCommands(
+  residents: Residents,
+  membership: Membership,
+): Composer<BotContext> {
+  const composer = new Composer<BotContext>();
 
   composer.command('residents', async (ctx) => {
     const t = translatorFor(ctx);
@@ -152,7 +155,7 @@ export function residentsCommands(residents: Residents, membership: Membership):
     },
   );
 
-  async function list(ctx: Context) {
+  async function list(ctx: BotContext) {
     const t = translatorFor(ctx);
     const people = await residents.list();
     const keyboard = new InlineKeyboard();
@@ -164,11 +167,11 @@ export function residentsCommands(residents: Residents, membership: Membership):
   return composer;
 }
 
-function back(ctx: Context): InlineKeyboard {
+function back(ctx: BotContext): InlineKeyboard {
   return new InlineKeyboard().text(translatorFor(ctx)('Residents.buttons.back'), 'residents:list');
 }
 
-function author(ctx: Context) {
+function author(ctx: BotContext) {
   const person = personOf(ctx);
   if (person === undefined) throw new Error('A superadmin is always a person');
   return person;

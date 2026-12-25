@@ -1,7 +1,8 @@
 import { GrammyError, type Api } from 'grammy';
 
 import type { AppButton } from '../miniapp/button.ts';
-import { translator } from '../messages.ts';
+import type { ChatLanguages } from '../language/store.ts';
+import { translator, type Translator } from '../messages.ts';
 import type { PresenceStore, Status } from '../presence/store.ts';
 import type { Residents } from '../residents/store.ts';
 import { openDay } from '@geliospace/space';
@@ -13,8 +14,11 @@ import type { BoardStore, Pinned, Place } from './store.ts';
 /** On Sundays, when the board reminds the chat that it is the open day. */
 const sundayReminderAt = '11:00';
 
-// One message for the whole chat, so it cannot follow each reader's language. The chat speaks Russian.
-const t = translator('ru');
+/**
+ * One message for the whole chat cannot follow each reader's language. Until /language says otherwise,
+ * it is what our chat speaks.
+ */
+const usualLanguage = 'ru';
 
 /** The pinned message in the public chat, and the announcement when guests are welcome. */
 export class Board {
@@ -23,6 +27,7 @@ export class Board {
   readonly #presence: PresenceStore;
   readonly #residents: Residents;
   readonly #appButton: AppButton;
+  readonly #languages: ChatLanguages;
 
   constructor(
     api: Api,
@@ -30,12 +35,14 @@ export class Board {
     presence: PresenceStore,
     residents: Residents,
     appButton: AppButton,
+    languages: ChatLanguages,
   ) {
     this.#api = api;
     this.#store = store;
     this.#presence = presence;
     this.#residents = residents;
     this.#appButton = appButton;
+    this.#languages = languages;
   }
 
   async isBoard(chatId: number | undefined, messageId: number | undefined): Promise<boolean> {
@@ -45,6 +52,7 @@ export class Board {
 
   /** Puts the board into a chat and pins it there without a sound. The previous one retires. */
   async post(place: Place): Promise<void> {
+    const t = await this.#translatorFor(place.chatId);
     const previous = await this.#store.get();
     const status = await this.#presence.status(Date.now());
     const text = describeInPublic(t, status, await this.#residents.ids());
@@ -70,6 +78,7 @@ export class Board {
 
   /** False if the board is no longer there. */
   async #updateText(board: Pinned, status: Status): Promise<boolean> {
+    const t = await this.#translatorFor(board.chatId);
     const text = describeInPublic(t, status, await this.#residents.ids());
     if (text === board.text) return true;
     const result = await this.#edit(board.chatId, board.messageId, text, {
@@ -84,6 +93,7 @@ export class Board {
   async #updateAnnouncement(board: Pinned, open: boolean): Promise<void> {
     const { announcementId } = board;
     if (open && announcementId === null) {
+      const t = await this.#translatorFor(board.chatId);
       if (!(await this.#store.claimAnnouncement())) return;
       try {
         const message = await this.#api.sendMessage(
@@ -106,17 +116,23 @@ export class Board {
   }
 
   /** The announcement stays in the history, so it must not go on inviting people. */
-  #closeAnnouncement(chatId: number, messageId: number) {
+  async #closeAnnouncement(chatId: number, messageId: number) {
+    const t = await this.#translatorFor(chatId);
     return this.#edit(chatId, messageId, t('Board.closed'));
   }
 
   async #retire(previous: Pinned, newChatId: number): Promise<void> {
     const { chatId, messageId, announcementId } = previous;
+    const t = await this.#translatorFor(chatId);
     const result = await this.#edit(chatId, messageId, t('Board.moved'));
     if (result === 'done') await this.#api.unpinChatMessage(chatId, messageId);
     if (chatId !== newChatId && announcementId !== null && announcementId !== 0) {
       await this.#closeAnnouncement(chatId, announcementId);
     }
+  }
+
+  async #translatorFor(chatId: number): Promise<Translator> {
+    return translator((await this.#languages.of(chatId)) ?? usualLanguage);
   }
 
   async #edit(
@@ -149,6 +165,7 @@ export class Board {
     if (!sunday || !isPast(sundayReminderAt, now) || isPast(openDay.closes, now)) return;
     const pinned = await this.#store.get();
     if (pinned === undefined || !(await this.#store.claimSunday(date))) return;
+    const t = await this.#translatorFor(pinned.chatId);
     await this.#api.sendMessage(pinned.chatId, t('Board.sunday', openDay), {
       ...inTopic(pinned),
       disable_notification: true,

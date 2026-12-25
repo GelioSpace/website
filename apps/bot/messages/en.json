@@ -7,7 +7,7 @@
     "description": "The bot of Geliospace, a hackerspace in a hangar on the edge of Yerevan.\n\nIt shows whether anyone is in the hangar and whether guests can come in, when to come and how to get there. Planning to come? Say so, and the others will know.",
     "shortDescription": "Whether anyone is in the Geliospace hangar, and whether you can come in.",
     "helpResidents": "Residents have buttons on the board and in /start. If you know the time:\n\n/here 22:00 - I'm in the hangar until 22:00\n/coming by 7pm to solder - I'll be there at 19:00, and what for\n/bye - remove my mark\n/open and /close - whether guests may come in now\n/qr - stickers for the door: scan at the door to check in, by the way out to remove your mark",
-    "helpSuperadmins": "For superadmins:\n\n/residents - who our residents are, add, remove\n/board - send it in the public chat to get a pinned board there\n/link - send it in the residents' chat so I can invite new ones",
+    "helpSuperadmins": "For superadmins:\n\n/residents - who our residents are, add, remove\n/board - send it in the public chat to get a pinned board there\n/link - send it in the residents' chat so I can invite new ones\n/language - send it in a chat to choose the language I speak there",
     "commands": {
       "when": "When to come",
       "where": "How to find us",
@@ -131,5 +131,13 @@
     "bw": "In black and white, for an ordinary printer: an A4 sheet of six. Print at 100% and cut along the frames.",
     "residentsOnly": "This is for residents.",
     "unavailable": "I can't draw the stickers here: their templates are not next to me."
+  },
+  "Language": {
+    "name": "English",
+    "choose": "Which language should I speak in this chat?",
+    "everyone": "The language of whoever writes",
+    "set": "Done: I speak English in this chat.",
+    "follows": "Done: in this chat I answer everyone in the language of their Telegram.",
+    "whereToUse": "Send this in the chat where you want to change the language. In private I speak the language of your Telegram."
   }
 }

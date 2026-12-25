@@ -1,13 +1,13 @@
-import { Composer, type Context } from 'grammy';
+import { Composer } from 'grammy';
 
-import { translatorFor } from '../messages.ts';
+import { translatorFor, type BotContext } from '../messages.ts';
 import type { Residents } from '../residents/store.ts';
 import { missingRights } from '../telegram.ts';
 import type { Board } from './board.ts';
 
 /** A superadmin writes /board in the chat, or the topic, where the board should be. */
-export function boardCommands(board: Board, residents: Residents): Composer<Context> {
-  const composer = new Composer();
+export function boardCommands(board: Board, residents: Residents): Composer<BotContext> {
+  const composer = new Composer<BotContext>();
 
   composer.command('board', async (ctx) => {
     const t = translatorFor(ctx);

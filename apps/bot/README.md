@@ -22,6 +22,10 @@ private is answered with the buttons; in a group it keeps quiet.
 - To set the bot up, a superadmin makes it an administrator and writes `/board` in the public chat (right
   to pin) and `/link` in the residents' chat (rights to invite and ban). In a chat with topics the board
   appears in the topic where it was asked for.
+- In private the bot speaks the language of the person's Telegram. In a chat it does the same until a
+  superadmin writes `/language` there and picks one for everybody: answers, greetings, the command menu
+  and the board. Pop-ups stay in the language of whoever pressed the button. A board whose chat has no
+  language set speaks Russian.
 - A sticker at the door with `t.me/<bot>?start=here` checks a resident in and tells a guest whether
   anyone is inside. One inside, by the way out, with `t.me/<bot>?start=bye`, checks out. A resident
   gets both with `/qr` in private: in colour for a print shop, and an A4 sheet of six in black and

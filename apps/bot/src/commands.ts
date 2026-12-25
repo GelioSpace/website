@@ -1,4 +1,4 @@
-import { defaultLocale, locales } from '@geliospace/i18n';
+import { defaultLocale, locales, type Locale } from '@geliospace/i18n';
 import { GrammyError, type Api } from 'grammy';
 import type { BotCommandScope } from 'grammy/types';
 
@@ -37,6 +37,33 @@ export async function publishProfile(api: Api): Promise<void> {
     );
     await api.setMyDescription(t('Bot.description'), language);
     await api.setMyShortDescription(t('Bot.shortDescription'), language);
+  }
+}
+
+/**
+ * The menu in a chat that was told to speak one language: Telegram would show it to each person in
+ * their own. Without a language the chat goes back to that.
+ */
+export async function publishChatMenu(
+  api: Api,
+  chatId: number,
+  language: Locale | undefined,
+): Promise<void> {
+  const scope: BotCommandScope = { type: 'chat', chat_id: chatId };
+  try {
+    if (language === undefined) {
+      await api.deleteMyCommands({ scope });
+    } else {
+      const t = translator(language);
+      await api.setMyCommands(
+        everyone.map((command) => ({ command, description: t(`Bot.commands.${command}`) })),
+        { scope },
+      );
+    }
+  } catch (error) {
+    // The bot is no longer in that chat, so there is nobody to show a menu to.
+    if (error instanceof GrammyError && isUnreachable(error)) return;
+    throw error;
   }
 }
 
