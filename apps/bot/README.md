@@ -25,6 +25,10 @@ private is answered with the buttons; in a group it keeps quiet.
 - To set the bot up, a superadmin makes it an administrator and writes `/board` in the public chat (right
   to pin) and `/link` in the residents' chat (rights to invite and ban). In a chat with topics the board
   appears in the topic where it was asked for.
+- In a group `/who`, `/when`, `/where` and `/help`, picked from the menu, are seen only by the person who
+  sent them, and so is the answer, in their language and with their buttons. If Telegram sends the command
+  as a usual message, the answer is a usual message too. `/coming` and `/bye` stay public: that somebody is
+  coming is news for the chat.
 - In private the bot speaks the language of the person's Telegram. In a chat it does the same until a
   superadmin writes `/language` there and picks one for everybody: answers, greetings, the command menu
   and the board. Pop-ups stay in the language of whoever pressed the button. A board whose chat has no

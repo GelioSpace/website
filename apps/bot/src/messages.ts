@@ -30,11 +30,32 @@ export function translatorFor(ctx: BotContext): Translator {
     : translatorForLanguage(ctx.from?.language_code);
 }
 
-/** For a message everyone in the chat reads: the chat's language, or the sender's if none is set. */
+/**
+ * For a message in the chat: the chat's language, or the sender's if none is set. What only the sender
+ * sees is always in theirs.
+ */
 export function translatorForChat(ctx: BotContext): Translator {
-  return ctx.chatLanguage === undefined
+  return ctx.chatLanguage === undefined || isOnlyForSender(ctx)
     ? translatorForLanguage(ctx.from?.language_code)
     : translator(ctx.chatLanguage);
+}
+
+/** Telegram hides such a message from the rest of the group, a command as well as the bot's answer. */
+export function isOnlyForSender(ctx: Context): boolean {
+  return ctx.msg?.ephemeral_message_id !== undefined;
+}
+
+/**
+ * Options for the answer to a command. One that only the sender sees has to be answered the same way,
+ * within 15 seconds. A command that came for all to see is answered for all to see.
+ */
+export function sameAudience(ctx: Context) {
+  const id = ctx.msg?.ephemeral_message_id;
+  if (id === undefined || ctx.from === undefined) return {};
+  return {
+    ephemeral_message_parameters: { receiver_user_id: ctx.from.id },
+    reply_parameters: { ephemeral_message_id: id },
+  };
 }
 
 export function translatorForLanguage(language: string | undefined): Translator {
