@@ -237,7 +237,7 @@ export class Presence {
     if (plan === notToday) return t('Presence.notToday');
     // "/coming 25:00" names neither a time nor a reason.
     if (plan === tooFar || (plan.arrivesAt === undefined && plan.note === undefined))
-      return t('Presence.comingUsage', { furthest: furthestHours });
+      return t('Presence.comingUsage');
     const { coming } = await this.#store.status(now);
     const before = coming.find(({ id }) => id === person.id);
     // "/coming паять" after "/coming 19:00" adds what for, it does not forget when.

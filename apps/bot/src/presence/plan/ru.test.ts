@@ -29,7 +29,7 @@ describe('Russian', () => {
     ['в 15:30-15:45', ['15:30', undefined]],
     ['в районе 17-18', ['17:00', undefined]],
     ['в 9 утра', 'too far'],
-    ['в 7 утра', ['07:00', undefined]],
+    ['в 7 утра', 'too far'],
     ['в 3 ночи', ['03:00', undefined]],
     ['к семи и с термосом', ['19:00', 'и с термосом']],
     ['может, после девяти', ['21:00', 'может']],
@@ -57,7 +57,7 @@ describe('Russian', () => {
     ['в полседьмого', ['18:30', undefined]],
     ['пол восьмого паять', ['19:30', 'паять']],
     ['в половине восьмого', ['19:30', undefined]],
-    ['полвосьмого утра', ['07:30', undefined]],
+    ['полвосьмого утра', 'too far'],
     ['в четверть девятого', ['20:15', undefined]],
     ['в двадцать минут девятого', ['20:20', undefined]],
     ['без четверти восемь', ['19:45', undefined]],
@@ -71,6 +71,12 @@ describe('Russian', () => {
     ['19 30', ['19:30', undefined]],
     ['к 1930', ['19:30', undefined]],
     ['19-30 паять', ['19:30', 'паять']],
+    ['к 1500 показывать схему', ['15:00', 'показывать схему']],
+    ['к ~1900', ['19:00', undefined]],
+    ['к 1830-1900', ['18:30', undefined]],
+    ['между 16 и 17', ['16:00', undefined]],
+    ['к 20ти часикам', ['20:00', undefined]],
+    ['на jam к 16:30', ['16:30', 'на jam']],
     ['через два часа', ['16:00', undefined]],
     ['через пару часов', ['16:00', undefined]],
     ['часа через два', ['16:00', undefined]],
@@ -100,6 +106,8 @@ describe('Russian', () => {
 
   it.each([
     'принести два паяльника',
+    'принести проводов 5',
+    'в 2026 году',
     'на 2 часа 30 минут',
     'буду два часа',
     'забрать 20 30-ваттных ламп',
@@ -119,6 +127,22 @@ describe('Russian', () => {
     expect(read('принести 3д модель')).toEqual([undefined, 'принести 3д модель']);
     expect(read('на 2 часа, паять')).toEqual([undefined, 'на 2 часа, паять']);
     expect(read('паять и печатать')).toEqual([undefined, 'паять и печатать']);
+  });
+
+  it('takes plans only until five in the morning', () => {
+    const evening = Date.parse('2026-12-19T16:30:00Z'); // 20:30
+    expect(read('к 8', evening)).toBe('too far');
+    expect(read('14:00', evening)).toBe('too far');
+    expect(read('через 10 часов', evening)).toBe('too far');
+    expect(read('к 1', evening)).toEqual(['01:00', undefined]);
+  });
+
+  it('takes a plan made after midnight for the day that has begun', () => {
+    const night = Date.parse('2026-12-18T20:10:00Z'); // 00:10
+    expect(read('около 20:00', night)).toEqual(['20:00', undefined]);
+    expect(read('в 7 утра', night)).toEqual(['07:00', undefined]);
+    expect(read('полвосьмого утра', night)).toEqual(['07:30', undefined]);
+    expect(read('00:05', night)).toBe('too far');
   });
 
   it('refuses a clock time that has just passed', () => {

@@ -30,6 +30,7 @@ const minutes = raw`(?:minutes?|mins?|m)`;
 const hours = raw`(?:hours?|hrs?|h)`;
 
 const spoken = [
+  rule(raw`between\s+(?<first>\d{1,2})\s+and\s+\d{1,2}`, ({ first }) => `at ${first ?? ''}`),
   rule(raw`half\s+past\s+${hour}`, (said) => clockAround(numberFrom(numbers, said['hour']), 30)),
   rule(raw`(?:a\s+)?quarter\s+(?:past|after)\s+${hour}`, (said) =>
     clockAround(numberFrom(numbers, said['hour']), 15),

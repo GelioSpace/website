@@ -54,7 +54,7 @@
     "failure": {
       "unauthorized": "The app has been open for too long. Close it and open it again.",
       "residents_only": "This is for residents.",
-      "time": "That time has just passed, or it is more than 18 hours ahead.",
+      "time": "That time has passed, or it is too far ahead.",
       "write_access": "Unless you let the bot write to you, it can't tell you when it opens.",
       "bad_request": "The bot didn't understand. Close the app and open it again.",
       "internal": "Something broke in the bot. Try again a little later.",

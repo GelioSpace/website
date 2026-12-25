@@ -8,7 +8,8 @@ polling, after the keeper has created the database.
 
 Everyone can say `/coming`, `/bye`, and ask `/who`. `/coming` takes a time the way people write it
 (`к 8`, `полвосьмого`, `через пару часов`, `quarter to eight`, `8-ին`) and what they come for: `/coming к 21 паять`. The
-words for each language are in `src/presence/plan/`. The board is only about today, so "завтра к 8" is turned
+words for each language are in `src/presence/plan/`. The board is only about today, until 5 in the
+morning, so "завтра к 8" is turned
 down. There is no library for this: chrono-node, the best known one, has no Armenian and does not read
 "к 8" or "полвосьмого". Residents also have `/here` and
 `/open`, and all of it is on buttons. `/in`, `/going` and `/out` work as `/here`, `/coming` and `/bye`,

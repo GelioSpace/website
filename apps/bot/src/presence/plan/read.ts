@@ -1,6 +1,6 @@
 import { longestNote } from '@geliospace/miniapp/contract';
 
-import { furthestHours, nextTime } from '../time.ts';
+import { latestArrival, nextTime } from '../time.ts';
 import { english } from './en.ts';
 import { DayReader } from './day.ts';
 import { armenian } from './hy.ts';
@@ -49,6 +49,8 @@ const parts = {
   night: words((language) => language.night),
 };
 
+// "проводов 5" does not end in "в 5", nor does "jam" in "am".
+const start = raw`(?<![\p{L}\d])`;
 // A number is a time only where it ends: "в 3д" is a printer, not three o'clock.
 const end = raw`(?=$|[\s,;:!?()~…–—-]|\.(?!\d))`;
 const before = any(words((language) => language.before));
@@ -78,11 +80,11 @@ const unitFirst = any(words((language) => language.minuteUnits).filter((unit) =>
 const countAfter = raw`(?<unitFirst>${unitFirst})\s+(?:(?:${lead})\s+)?(?<countAfter>\d+)${end}`;
 const alone = raw`(?:(?<count>\d+)\s*(?<unit>${any([...words((language) => language.minuteUnitsAlone), ...words((language) => language.hourUnitsAlone)])})|(?<durationAlone>${any(Object.keys(durationsAlone))}))${end}`;
 
-/** "19-30" and, when there is nothing else, "19 30" and "1930". A range does not end past 23. */
+/** "19-30", "к 1930" and, when there is nothing else, "19 30" and "1930". A range does not end past 23. */
 const written: readonly Rule[] = [
   {
     pattern: new RegExp(
-      raw`(?<=^\s*|(?:${before})\s+)(?<hour>[01]?\d|2[0-3])-(?<minutes>[3-5]\d)(?!\d|\s*(?:${allUnits})${end})`,
+      raw`(?<=^\s*|(?<![\p{L}\d])(?:${before})\s+)(?<hour>[01]?\d|2[0-3])-(?<minutes>[3-5]\d)(?!\d|\s*(?:${allUnits})${end})`,
       'giu',
     ),
     digits: toClock,
@@ -96,7 +98,7 @@ const written: readonly Rule[] = [
   },
   {
     pattern: new RegExp(
-      raw`(?<=^\s*(?:(?:${before})\s+)?)(?<hour>[01]\d|2[0-3])(?<minutes>[0-5]\d)(?=\s*$)`,
+      raw`(?:(?<=^\s*)(?=\d{4}\s*$)|(?<=(?<![\p{L}\d])(?:${before})\s*~?\s*))(?<hour>[01]\d|2[0-3])(?<minutes>[0-5]\d)(?:-\d{4})?(?!\d|\s*г)`,
       'giu',
     ),
     digits: toClock,
@@ -112,18 +114,18 @@ function toClock({ hour, minutes }: Readonly<Record<string, string | undefined>>
 /** The ways people name a time. Earlier patterns win: "ETA 5 min" is a duration, not five o'clock. */
 const patterns: readonly RegExp[] = [
   // через час, in 10 min, ETA ~20min. "на 2 часа" is how long, not when: it needs its "через".
-  raw`(?:${lead})\s*~?\s*(?:${duration}|${countUnit}|${countAfter})${otherwise}`,
-  raw`${countAfter}${otherwise}`,
+  raw`${start}(?:${lead})\s*~?\s*(?:${duration}|${countUnit}|${countAfter})${otherwise}`,
+  raw`${start}${countAfter}${otherwise}`,
   // 10 րոպեից, կես ժամից
   raw`(?:^|\s)${alone}${otherwise}`,
   // 19:00, к ~16:10, ժամը 20:30-ին, 8:30pm
-  raw`${partBefore}(?:(?:${before})\s*)?~?\s*(?<hour>\d{1,2})[:.](?<minutes>[0-5]\d)${endOrPart}${endings}?${rangeEnd}${partAfter}`,
+  raw`${start}${partBefore}(?:(?:${before})\s*)?~?\s*(?<hour>\d{1,2})[:.](?<minutes>[0-5]\d)${endOrPart}${endings}?${rangeEnd}${partAfter}`,
   // к 21, после 8-9, часам к 7, в 8 вечера, by 9pm, к семи
-  raw`${partBefore}(?:${before})\s*~?\s*${clock}${endOrPart}${hourAfter}${endings}?${rangeEnd}${partAfter}`,
+  raw`${start}${partBefore}(?:${before})\s*~?\s*${clock}${endOrPart}${hourAfter}${endings}?${rangeEnd}${partAfter}`,
   // 8-ին, 20-ից հետո, երեկոյան 7-ի կողմերը
-  raw`${partBefore}${number}${endings}${rangeEnd}`,
+  raw`${start}${partBefore}${number}${endings}${rangeEnd}`,
   // 20-21, 9pm, 9 вечера: a bare number still needs something that marks it as a time
-  raw`${partBefore}${number}\s*(?:[-–]\s*\d{1,2}${end}${hourAfter}${partAfter}|(?<partAfter>${allParts})${end})`,
+  raw`${start}${partBefore}${number}\s*(?:[-–]\s*\d{1,2}${end}${hourAfter}${partAfter}|(?<partAfter>${allParts})${end})`,
   // the whole text is an hour: "/coming 8"
   raw`^\s*~?\s*${partBefore}${number}${hourAfter}${partAfter}\s*$`,
 ].map((source) => new RegExp(source, 'iu'));
@@ -165,17 +167,19 @@ interface Groups {
 }
 
 function timeOf(groups: Groups, now: number): number | typeof tooFar | undefined {
+  const latest = latestArrival(now);
   const ahead = minutesAhead(groups);
   if (ahead !== undefined) {
-    if (ahead <= 0 || ahead > furthestHours * 60) return undefined;
-    return roundUp(now + ahead * minute);
+    if (ahead <= 0) return undefined;
+    const time = roundUp(now + ahead * minute);
+    return time > latest ? tooFar : time;
   }
   const { hour, minutes, spelled } = groups;
   const value = spelled === undefined ? Number(hour) : lookUp(spelledHours, spelled);
   if (value === undefined || Number.isNaN(value) || value > 23) return undefined;
   const candidates = hoursFor(value, groups.partBefore ?? groups.partAfter);
   const times = candidates
-    .map((candidate) => nextTime(`${candidate}:${minutes ?? '00'}`, now))
+    .map((candidate) => nextTime(`${candidate}:${minutes ?? '00'}`, now, latest))
     .filter((time) => time !== undefined);
   if (times.length === 0) return candidates.length > 0 ? tooFar : undefined;
   return Math.min(...times);
