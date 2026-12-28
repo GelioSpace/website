@@ -18,14 +18,14 @@
     "typegen": "next typegen"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@fontsource-variable/handjet": "^5.3.2",
     "@fontsource-variable/noto-sans": "^5.3.1",
     "@fontsource-variable/noto-sans-armenian": "^5.3.1",
     "@geliospace/database": "workspace:*",
     "@geliospace/i18n": "workspace:*",
     "@geliospace/space": "workspace:*",
-    "@opennextjs/cloudflare": "^1.21.1",
+    "@opennextjs/cloudflare": "^1.21.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "leaflet": "^1.9.4",
